@@ -47,7 +47,7 @@ describe("findSsgBinary", () => {
     );
   });
   it("then the mise and cargo installs under $HOME", () => {
-    const mise = ".local/share/mise/installs/cargo-ssg/0.0.76/bin/ssg";
+    const mise = ".local/share/mise/installs/cargo-ssg/0.0.77/bin/ssg";
     const home = write(temp("home-"), { [mise]: "" });
     assert.equal(
       findSsgBinary({ HOME: home }, () => ""),
