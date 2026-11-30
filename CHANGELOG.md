@@ -7,13 +7,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.41] - Unreleased
+## [0.0.41] - 2026-11-30
 
 ### Added
 
 - **Lockstep release iteration**: Advance monorepo package manifests, root `package.json`, `CITATION.cff`, and `CHANGELOG.md` to 0.0.41 in strict lockstep, in step with the six SDKs, which opened 0.0.41 too.
 - **Release notes for v0.0.39 and v0.0.40** in `docs/releases/`, copied from the GitHub releases, with their checksums checked against the published assets.
 - **Tests for every repository script**: the 11 scripts in `scripts/` that had no test now have one, and the CLI entry points of the other six are tested too. `scripts/lib/cli.mjs` gives every script one entry point (`runIfMain`) that runs `main(argv)` only when the file is executed, so tests import scripts without side effects.
+- **Continuity and co-maintainer onboarding in `GOVERNANCE.md`**: records the bus-factor-1 continuity gap, co-maintainer invitation, requirements, and the access and two-person review rules that take effect when a second maintainer joins (#304).
 
 ### Changed
 
@@ -690,7 +691,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release with crypto-lib, crypto-api, crypto-cli, crypto-server
 - OpenPGP-based encryption, decryption, key generation, signing, verification
 
-[0.0.39]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.38...HEAD
+[0.0.41]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.40...v0.0.41
+[0.0.40]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.39...v0.0.40
+[0.0.39]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.38...v0.0.39
 [0.0.38]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.37...v0.0.38
 [0.0.37]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.36...v0.0.37
 [0.0.36]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.35...v0.0.36
@@ -714,7 +717,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.0.18]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.17...v0.0.18
 [0.0.17]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.16...v0.0.17
 [0.0.16]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.15...v0.0.16
-[0.0.15]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.14...HEAD
+[0.0.15]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.12...v0.0.13
 [0.0.12]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.11...v0.0.12
