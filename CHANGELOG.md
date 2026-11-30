@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.41] - Unreleased
+## [0.0.41] - 2026-11-30
 
 ### Added
 
@@ -690,7 +690,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release with crypto-lib, crypto-api, crypto-cli, crypto-server
 - OpenPGP-based encryption, decryption, key generation, signing, verification
 
-[0.0.39]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.38...HEAD
+[0.0.41]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.40...v0.0.41
+[0.0.40]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.39...v0.0.40
+[0.0.39]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.38...v0.0.39
 [0.0.38]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.37...v0.0.38
 [0.0.37]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.36...v0.0.37
 [0.0.36]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.35...v0.0.36
@@ -714,7 +716,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 [0.0.18]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.17...v0.0.18
 [0.0.17]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.16...v0.0.17
 [0.0.16]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.15...v0.0.16
-[0.0.15]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.14...HEAD
+[0.0.15]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.14...v0.0.15
 [0.0.14]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.13...v0.0.14
 [0.0.13]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.12...v0.0.13
 [0.0.12]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.11...v0.0.12
