@@ -23,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Docs portal built with ssg 0.0.77** (was 0.0.76), picking up patched `ammonia`, `url` and `rustix` releases in the generator.
 - Dependencies: `github/codeql-action` 4.39.5, `anchore/sbom-action` 0.24.4, `ossf/scorecard-action` 2.6.0, `cargo-bins/cargo-binstall` 1.28.0, `prettier` ^3.10.1 and `typeorm` ^1.1.3.
 - **`eckey-utils` 1.2** (was 0.7): OpenPGP.js loads it for Brainpool and secp256k1 keys and calls only `generateDer({ curveName, privateKey | publicKey })`, the object form 1.x still accepts; the Brainpool generate, sign and verify tests pass on 1.2.0 (Dependabot PR #309).
-- Dependencies: the fastify group (`@fastify/jwt` 10.2.8, `@fastify/swagger` 9.9.5, `@fastify/swagger-ui` 6.1.4), `typescript-eslint` 8.73.0, `lint-staged` 17.6.1 and the shared `@sebastienrousseau/*-config` packages 0.0.9 (c8, eslint, jsdoc, markdownlint, mocha, prettier), folded from Dependabot PRs #305-#308 and #310-#314.
+- Dependencies: the fastify group (`@fastify/jwt` 10.2.9, `@fastify/rate-limit` 11.3.0, `@fastify/swagger` 9.9.5, `@fastify/swagger-ui` 6.1.4), `openpgp` 6.3.3, `figlet` 1.13.0, `vue` 3.5.46, `fast-check` 4.11.0, `typescript-eslint` 8.74.0, `lint-staged` ^17.6.2 (17.6.3), `@types/node` ^26.6.7 (26.6.11), `@types/react` ^19.3.1 (19.3.3) and the shared `@sebastienrousseau/*-config` packages 0.0.9 (c8, eslint, jsdoc, markdownlint, mocha, prettier), folded from Dependabot PRs #305-#308, #310-#314, #316, #321-#325, #327 and #328.
 
 ### Security
 
