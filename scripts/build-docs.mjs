@@ -33,7 +33,7 @@ export function findSsgBinary(env, exec) {
   const home = env.HOME || "";
   const candidatePaths = [
     whichSsg(exec),
-    path.join(home, ".local/share/mise/installs/cargo-ssg/0.0.76/bin/ssg"),
+    path.join(home, ".local/share/mise/installs/cargo-ssg/0.0.77/bin/ssg"),
     path.join(home, ".cargo/bin/ssg"),
     "/usr/local/bin/ssg",
     "/opt/homebrew/bin/ssg",
