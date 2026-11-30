@@ -454,8 +454,8 @@ importers:
         specifier: ^0.3.1
         version: 0.3.1(@types/node@26.6.11)(typescript@5.9.3)
       eckey-utils:
-        specifier: ^1.2.0
-        version: 1.2.0
+        specifier: ^2.0.0
+        version: 2.0.0
       openpgp:
         specifier: ^6.3.3
         version: 6.3.3(@openpgp/web-stream-tools@0.3.1(@types/node@26.6.11)(typescript@5.9.3))
@@ -2718,9 +2718,9 @@ packages:
   eckey-utils@0.7.14:
     resolution: {integrity: sha512-s/mENS+mMnJjDSydy0muBQQHMTWJ1nPe8EiphANZrf+lv/1u35aP9WvWHTWqCBJ21blNIurGF7UoLjtaOpoCFw==}
 
-  eckey-utils@1.2.0:
-    resolution: {integrity: sha512-Ldip5PDkPvnarxgMOzWiPzcMd1sQmLprQFXI1H8zb/TNq48dlm0fR7amS4yTJCY9pe4ijtuNE6oRATWnNX/yiA==}
-    engines: {node: '>=18'}
+  eckey-utils@2.0.0:
+    resolution: {integrity: sha512-jd19p+d2EfHJjUtsvgu2tQa+cGlthyzWRdHDlItidHw/dGXw0/P5xHr/p0Crtp++N5zq2cNE+hmof3CEi7U2bg==}
+    engines: {node: '>=22'}
 
   ee-first@1.1.1:
     resolution: {integrity: sha512-WMwm9LhRUo+WUaRN+vRuETqG89IgZphVSNkdFgeb6sS/E4OrDIN7t48CAewSHXc6C8lefD8KKfr5vY61brQlow==}
@@ -6454,7 +6454,7 @@ snapshots:
 
   eckey-utils@0.7.14: {}
 
-  eckey-utils@1.2.0: {}
+  eckey-utils@2.0.0: {}
 
   ee-first@1.1.1: {}
 
