@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Lockstep release iteration**: Advance monorepo package manifests, root `package.json`, `CITATION.cff`, and `CHANGELOG.md` to 0.0.41 in strict lockstep, in step with the six SDKs, which opened 0.0.41 too.
 - **Release notes for v0.0.39 and v0.0.40** in `docs/releases/`, copied from the GitHub releases, with their checksums checked against the published assets.
 - **Tests for every repository script**: the 11 scripts in `scripts/` that had no test now have one, and the CLI entry points of the other six are tested too. `scripts/lib/cli.mjs` gives every script one entry point (`runIfMain`) that runs `main(argv)` only when the file is executed, so tests import scripts without side effects.
+- **Continuity and co-maintainer onboarding in `GOVERNANCE.md`**: records the bus-factor-1 continuity gap, co-maintainer invitation, requirements, and the access and two-person review rules that take effect when a second maintainer joins (#304).
 
 ### Changed
 
