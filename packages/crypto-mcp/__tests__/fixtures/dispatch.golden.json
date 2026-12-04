@@ -104,7 +104,7 @@
         "tools": [
           {
             "name": "crypto_generate_key",
-            "description": "Generate a key inside the server: a classical (RSA, ECC, Ed25519) or post-quantum (ML-KEM 512/768/1024 FIPS 203, ML-DSA 44/65/87 FIPS 204) keypair, a 256-bit symmetric key, or an HMAC-SHA256 key. Returns a keyHandle and, for keypairs, the public key. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Generate a new key inside the server and store it under a new handle. Pick the type by use: 'ed25519', 'rsa', 'ecc', 'ml-dsa-44/65/87' (FIPS 204) or 'hmac-sha256' for crypto_sign; 'symmetric-256' for crypto_encrypt and crypto_kms_wrap; 'x25519' and 'ml-kem-512/768/1024' (FIPS 203) as recipient keys for the KEM tools, and 'ml-kem-768' for the stream tools. Use crypto_key_import for a key that already exists. The store holds 64 keys; one more destroys the least recently used. Returns JSON {keyHandle, type, createdAt (ISO 8601)} plus public metadata as it applies: publicKey (SPKI PEM for rsa, ecc and ed25519; hex for x25519, ml-kem and ml-dsa), bits, curve, standard, securityCategory, quantumSafe, encoding, usage, source. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -151,7 +151,7 @@
           },
           {
             "name": "crypto_key_list",
-            "description": "List the key handles this server holds, with each key's type and public metadata. At most 64 keys are held; beyond that the least recently used key is destroyed.",
+            "description": "List every key this server process holds, least recently used first, with public metadata only. Use it to find a lost handle or check a key's type before another call; it changes nothing. Handles exist only while the server runs, and once 64 keys are held, adding one destroys the least recently used; crypto_key_destroy removes one now. Returns JSON {keys (the objects crypto_generate_key returns: keyHandle, type, createdAt, public metadata), capacity (64)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -168,7 +168,7 @@
           },
           {
             "name": "crypto_key_destroy",
-            "description": "Destroy a key: overwrite its secret bytes where the runtime allows and invalidate its handle.",
+            "description": "Destroy a key at once: raw secret bytes (symmetric, HMAC, X25519, ML-KEM, ML-DSA) are overwritten with zeros, RSA, ECC and Ed25519 private keys are dropped (the runtime cannot wipe them), and the handle stops working. Irreversible: data encrypted only under that key can no longer be decrypted. Find handles with crypto_key_list. Returns JSON {keyHandle, destroyed (true)}; an unknown or already destroyed handle returns an error.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -193,7 +193,7 @@
           },
           {
             "name": "crypto_key_import",
-            "description": "Import an existing key from a file in the directory the server operator set in CRYPTO_MCP_KEY_DIR (disabled when it is unset). Reads an unencrypted PKCS#8 PEM private key (Ed25519, RSA 2048/3072/4096, ECDSA P-256/P-384/secp256k1; the type comes from the key) or a raw 32-byte key, as 32 binary bytes or 64 hex digits, imported as 'symmetric-256' (default) or 'hmac-sha256'. Files over 65536 bytes are refused. The key bytes never pass through the conversation. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Import an existing key from a file in the directory the server operator set in CRYPTO_MCP_KEY_DIR (disabled when it is unset); use crypto_generate_key for a new key. Reads an unencrypted PKCS#8 PEM private key (Ed25519, RSA 2048/3072/4096, ECDSA P-256/P-384/secp256k1; the type comes from the key) or a raw 32-byte key, as 32 binary bytes or 64 hex digits, imported as 'symmetric-256' (default) or 'hmac-sha256'. Files over 65536 bytes are refused. The key bytes never pass through the conversation. Returns JSON {keyHandle, type, createdAt, source ('crypto_key_import')} plus public metadata as it applies: publicKey (SPKI PEM), bits, curve, quantumSafe, usage. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -223,14 +223,14 @@
           },
           {
             "name": "crypto_inspect_key",
-            "description": "Inspect and parse PEM certificate, public key, or OpenPGP armored block.",
+            "description": "Label a PEM or OpenPGP armored key by its header line and give it a short fingerprint. It does not parse or validate the key: type is read from the BEGIN line ('OpenPGP Key Block', 'RSA', 'ECC', 'SPKI Public Key', 'PKCS#8 Private Key', or 'unknown', as for a certificate). Nothing is stored. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM', 'OpenPGP' or 'Raw'), type, fingerprint ('0x' and the first 32 hex digits of SHA-256 over the trimmed text; not an OpenPGP or SSH fingerprint), length (characters of the trimmed text)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "keyData": {
                   "type": "string",
-                  "description": "PEM or armored key string.",
+                  "description": "A PEM block (-----BEGIN ...) or an OpenPGP armored block. Surrounding whitespace is ignored.",
                   "maxLength": 16384
                 }
               },
@@ -247,14 +247,14 @@
           },
           {
             "name": "crypto_encrypt",
-            "description": "Encrypt plaintext with authenticated encryption (AES-256-GCM or ChaCha20-Poly1305) under a symmetric-256 key handle. Without keyHandle, a new key is generated and its handle returned. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Encrypt a text string with AES-256-GCM (default) or ChaCha20-Poly1305 under a symmetric-256 key handle, with a fresh random 12-byte nonce on every call. Without keyHandle a new symmetric-256 key is generated and stored: keep its handle, since crypto_decrypt needs it. Use crypto_stream_encrypt or crypto_stream_multi_encrypt when the recipient holds only public keys. Returns JSON {algorithm, keyHandle, generatedKey (true when a key was created), ciphertext, iv, authTag}, the last three in hex. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "plaintext": {
                   "type": "string",
-                  "description": "Plaintext string to encrypt.",
+                  "description": "Text to encrypt; its UTF-8 bytes are encrypted.",
                   "maxLength": 1048576
                 },
                 "algorithm": {
@@ -282,21 +282,21 @@
           },
           {
             "name": "crypto_decrypt",
-            "description": "Decrypt and authenticate an AES-256-GCM or ChaCha20-Poly1305 ciphertext with a symmetric-256 key handle.",
+            "description": "Authenticate and decrypt crypto_encrypt output: pass its ciphertext, iv and authTag unchanged, with the same symmetric-256 keyHandle and algorithm. If the key, nonce, tag, algorithm or ciphertext do not match, it returns an error and no plaintext. Use crypto_stream_decrypt or crypto_stream_multi_decrypt for STREAM ciphertexts; a key from a KEM or crypto_kms_unwrap is a symmetric-256 handle and works here. Reads the key only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, plaintext}, plaintext as UTF-8 text.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "ciphertext": {
                   "type": "string",
-                  "description": "Hex-encoded ciphertext.",
+                  "description": "Hex ciphertext: the ciphertext field of the crypto_encrypt result.",
                   "minLength": 2,
                   "maxLength": 2097152,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "algorithm": {
                   "type": "string",
-                  "description": "Algorithm used for encryption ('aes-256-gcm' or 'chacha20-poly1305'). Default is 'aes-256-gcm'.",
+                  "description": "The algorithm crypto_encrypt used (its algorithm field). Default is 'aes-256-gcm'.",
                   "enum": ["aes-256-gcm", "chacha20-poly1305"]
                 },
                 "keyHandle": {
@@ -307,14 +307,14 @@
                 },
                 "iv": {
                   "type": "string",
-                  "description": "Hex-encoded 96-bit nonce (24 hex characters).",
+                  "description": "Hex nonce: the iv field of the crypto_encrypt result (12 bytes, 24 hex characters).",
                   "minLength": 24,
                   "maxLength": 24,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "authTag": {
                   "type": "string",
-                  "description": "Hex-encoded 128-bit authentication tag.",
+                  "description": "Hex tag: the authTag field of the crypto_encrypt result (16 bytes, 32 hex characters).",
                   "minLength": 32,
                   "maxLength": 32,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
@@ -333,7 +333,7 @@
           },
           {
             "name": "crypto_kem_encapsulate",
-            "description": "Encapsulate a shared secret to an ML-KEM (FIPS 203) public key (512, 768, 1024). Returns the KEM ciphertext for the recipient and a symmetric-256 keyHandle for the shared secret, usable with crypto_encrypt. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Establish a 256-bit shared key with the holder of an ML-KEM (FIPS 203) public key. The shared secret is stored as a new symmetric-256 key handle, for crypto_encrypt or crypto_kms_wrap; send the ciphertext to the recipient, who recovers the same key with crypto_kem_decapsulate. level must match the public key's size. Use crypto_hybrid_kem_encapsulate to combine it with X25519. Returns JSON {algorithm ('ml-kem-512', 'ml-kem-768' or 'ml-kem-1024'), ciphertext (hex), keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -364,7 +364,7 @@
           },
           {
             "name": "crypto_kem_decapsulate",
-            "description": "Recover an ML-KEM shared secret with an ml-kem key handle (512, 768, 1024). Returns a symmetric-256 keyHandle for the shared secret. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Recipient side of crypto_kem_encapsulate: recover the 256-bit shared key from the sender's ciphertext with your 'ml-kem-512/768/1024' key handle. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt; level defaults to the key's own. Use crypto_hybrid_kem_decapsulate for hybrid ciphertexts. Returns JSON {algorithm, keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -377,14 +377,14 @@
                 },
                 "ciphertext": {
                   "type": "string",
-                  "description": "Hex-encoded ML-KEM ciphertext (1536, 2176, or 3136 hex characters).",
+                  "description": "Hex ciphertext from the crypto_kem_encapsulate result (1536, 2176, or 3136 hex characters for ML-KEM-512, 768, 1024).",
                   "minLength": 2,
                   "maxLength": 3136,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "level": {
                   "type": "integer",
-                  "description": "ML-KEM security level (512, 768, or 1024). Default is inferred from key or 768.",
+                  "description": "ML-KEM security level (512, 768, or 1024). Default is the level of the key behind keyHandle.",
                   "enum": [512, 768, 1024]
                 }
               },
@@ -401,7 +401,7 @@
           },
           {
             "name": "crypto_hybrid_kem_encapsulate",
-            "description": "Encapsulate a shared secret using Post-Quantum Hybrid KEM (X25519 + ML-KEM, RFC 9180/10024). Returns the classical ephemeral public key, ML-KEM ciphertext, and a symmetric-256 keyHandle for the combined shared secret. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Establish a 256-bit shared key with a recipient's X25519 and ML-KEM public keys, combining both key exchanges (RFC 9180/10024 style hybrid). The key is stored as a new symmetric-256 handle for crypto_encrypt; send x25519EphemeralPublic and mlKemCiphertext to the recipient, who recovers it with crypto_hybrid_kem_decapsulate. Use crypto_kem_encapsulate for ML-KEM alone, crypto_hybrid_kem_multi_encapsulate for several recipients. Returns JSON {algorithm (e.g. 'x25519-ml-kem-768'), x25519EphemeralPublic (hex), mlKemCiphertext (hex), keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -439,7 +439,7 @@
           },
           {
             "name": "crypto_hybrid_kem_decapsulate",
-            "description": "Recover a Post-Quantum Hybrid KEM shared secret (X25519 + ML-KEM) using server-held x25519 and ml-kem key handles. Returns a symmetric-256 keyHandle for the combined shared secret. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Recipient side of crypto_hybrid_kem_encapsulate: combine the sender's x25519EphemeralPublic and mlKemCiphertext with your own 'x25519' and 'ml-kem-512/768/1024' key handles to recover the same 256-bit shared key the sender holds. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt; the level defaults to the ML-KEM key's own. Use crypto_kem_decapsulate for ML-KEM alone and crypto_hybrid_kem_multi_decapsulate for a multi-recipient key. Returns JSON {algorithm (e.g. 'x25519-ml-kem-768'), keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -458,21 +458,21 @@
                 },
                 "x25519EphemeralPublic": {
                   "type": "string",
-                  "description": "Hex-encoded sender ephemeral X25519 public key (64 hex characters).",
+                  "description": "The x25519EphemeralPublic field of the crypto_hybrid_kem_encapsulate result (hex, 64 characters).",
                   "minLength": 64,
                   "maxLength": 64,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "mlKemCiphertext": {
                   "type": "string",
-                  "description": "Hex-encoded ML-KEM ciphertext (1536, 2176, or 3136 hex characters).",
+                  "description": "The mlKemCiphertext field of the crypto_hybrid_kem_encapsulate result (hex; 1536, 2176, or 3136 characters).",
                   "minLength": 2,
                   "maxLength": 3136,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "level": {
                   "type": "integer",
-                  "description": "ML-KEM security level (512, 768, or 1024). Default is inferred from key or 768.",
+                  "description": "ML-KEM security level (512, 768, or 1024). Default is the level of the key behind mlKemKeyHandle.",
                   "enum": [512, 768, 1024]
                 }
               },
@@ -494,7 +494,7 @@
           },
           {
             "name": "crypto_stream_encrypt",
-            "description": "Encrypt plaintext using post-quantum hybrid STREAM AEAD (X25519 + ML-KEM-768 + XChaCha20-Poly1305) with anti-truncation protection. Returns base64 ciphertext.",
+            "description": "Encrypt a text string to one recipient's public keys: X25519 + ML-KEM-768 hybrid key agreement, then XChaCha20-Poly1305 over fixed-size chunks, so a truncated ciphertext fails to decrypt. Needs no key handle and stores nothing: use it when you have only the recipient's public keys (from crypto_generate_key types 'x25519' and 'ml-kem-768', or elsewhere). Use crypto_stream_multi_encrypt for several recipients and crypto_encrypt with a key you hold. Returns JSON {algorithm, ciphertext (base64, the whole message), chunkSize}; the chunk size is not stored in the ciphertext, so give crypto_stream_decrypt the same chunkSize.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -520,7 +520,7 @@
                 },
                 "chunkSize": {
                   "type": "integer",
-                  "description": "Chunk size in bytes (minimum 64, default 65536).",
+                  "description": "Plaintext bytes per chunk; default 65536. The ciphertext does not record it: give crypto_stream_decrypt the same value.",
                   "minimum": 64
                 }
               },
@@ -537,14 +537,14 @@
           },
           {
             "name": "crypto_stream_decrypt",
-            "description": "Decrypt a post-quantum hybrid STREAM AEAD ciphertext using server-held x25519 and ml-kem-768 key handles. Plaintext memory is wiped after decoding.",
+            "description": "Decrypt a crypto_stream_encrypt ciphertext with the recipient's private keys held as an 'x25519' key handle and an 'ml-kem-768' key handle. The ciphertext does not record its chunk size, so pass the chunkSize used to encrypt unless it was the default. Wrong keys or a truncated or altered ciphertext return an error and no plaintext. Use crypto_stream_multi_decrypt for a multi-recipient ciphertext and crypto_decrypt for crypto_encrypt output. Reads the keys only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, plaintext}, plaintext as UTF-8 text.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "ciphertext": {
                   "type": "string",
-                  "description": "Base64-encoded STREAM ciphertext.",
+                  "description": "Base64 ciphertext: the ciphertext field of the crypto_stream_encrypt result.",
                   "maxLength": 1048576
                 },
                 "x25519KeyHandle": {
@@ -561,7 +561,7 @@
                 },
                 "chunkSize": {
                   "type": "integer",
-                  "description": "Chunk size used during encryption (default 65536).",
+                  "description": "The chunkSize given to crypto_stream_encrypt; default 65536.",
                   "minimum": 64
                 }
               },
@@ -578,7 +578,7 @@
           },
           {
             "name": "crypto_stream_multi_encrypt",
-            "description": "Encrypt plaintext for multiple recipients using post-quantum hybrid STREAM AEAD (X25519 + ML-KEM-768 + XChaCha20-Poly1305) with anti-truncation framing. Returns base64 ciphertext.",
+            "description": "Encrypt a text string once for several recipients, each given by X25519 and ML-KEM-768 public keys; each gets a key slot, and any one can decrypt with crypto_stream_multi_decrypt. Chunks are sealed with XChaCha20-Poly1305, so a truncated ciphertext fails to decrypt. Needs no key handle and stores nothing. Recipient IDs are written unencrypted into the ciphertext header. Use crypto_stream_encrypt for a single recipient. Returns JSON {algorithm, ciphertext (base64, the whole message, chunk size included), recipientCount, chunkSize}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -590,12 +590,12 @@
                 },
                 "recipients": {
                   "type": "string",
-                  "description": "JSON-serialized array of recipient public key descriptors: [{ recipientId, recipientX25519Public, recipientMlKemPublic }].",
+                  "description": "A JSON string (not an array) of [{ recipientId, recipientX25519Public, recipientMlKemPublic }], at least one entry: recipientId is 1 to 255 UTF-8 bytes and is stored unencrypted in the header; the keys are hex X25519 (64 characters) and ML-KEM-768 (2368 characters) public keys.",
                   "maxLength": 1048576
                 },
                 "chunkSize": {
                   "type": "integer",
-                  "description": "Chunk size in bytes (minimum 1024, maximum 16777216, default 65536).",
+                  "description": "Plaintext bytes per chunk; default 65536. It is recorded in the ciphertext header, so the recipients need not be told.",
                   "minimum": 1024,
                   "maximum": 16777216
                 }
@@ -613,14 +613,14 @@
           },
           {
             "name": "crypto_stream_multi_decrypt",
-            "description": "Decrypt a multi-recipient post-quantum hybrid STREAM AEAD ciphertext using server-held x25519 and ml-kem-768 key handles. Plaintext memory is wiped after decoding.",
+            "description": "Decrypt a crypto_stream_multi_encrypt ciphertext as one of its recipients, with that recipient's 'x25519' and 'ml-kem-768' key handles. With recipientId only that recipient's slot is opened; without it every slot is tried. The chunk size is read from the ciphertext header, so leave chunkSize unset. Wrong keys, an unknown recipientId or a truncated or altered ciphertext return an error and no plaintext. Use crypto_stream_decrypt for single-recipient ciphertexts. Reads the keys only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, recipientId (the slot that opened), plaintext (UTF-8 text)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "ciphertext": {
                   "type": "string",
-                  "description": "Base64-encoded multi-recipient STREAM ciphertext.",
+                  "description": "Base64 ciphertext: the ciphertext field of the crypto_stream_multi_encrypt result.",
                   "maxLength": 1048576
                 },
                 "x25519KeyHandle": {
@@ -637,12 +637,12 @@
                 },
                 "recipientId": {
                   "type": "string",
-                  "description": "Optional recipient identifier for direct slot lookup.",
+                  "description": "Your recipientId as given to crypto_stream_multi_encrypt. Without it every slot is tried with your keys.",
                   "maxLength": 1048576
                 },
                 "chunkSize": {
                   "type": "integer",
-                  "description": "Chunk size in bytes (minimum 1024, maximum 16777216, default 65536).",
+                  "description": "Overrides the chunk size recorded in the ciphertext header; leave unset.",
                   "minimum": 1024,
                   "maximum": 16777216
                 }
@@ -660,14 +660,14 @@
           },
           {
             "name": "crypto_hybrid_kem_multi_encapsulate",
-            "description": "Encapsulate a symmetric key for multiple recipients using post-quantum hybrid KEM (X25519 + ML-KEM-768 + AES-256-GCM key wrapping). Returns recipient ciphertexts and a symmetric-256 keyHandle.",
+            "description": "Create a fresh 256-bit data key, store it as a new symmetric-256 key handle, and wrap it separately for each recipient's X25519 + ML-KEM-768 public keys (AES key wrap under a per-recipient hybrid KEM key). Each recipient recovers it with crypto_hybrid_kem_multi_decapsulate; encrypt the data under keyHandle with crypto_encrypt. Wrapping an existing keyHandle is refused unless the server sets MCP_ALLOW_KEY_EXPORT=1. Use crypto_hybrid_kem_encapsulate for one recipient. Returns JSON {algorithm, keyHandle, recipients: [{id (if given), ephemeralPublicKey (hex), mlKemCiphertext (hex), wrappedKey (base64), encryptedKey (same value as wrappedKey)}]}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "recipients": {
                   "type": "string",
-                  "description": "JSON-serialized array of recipient public key objects: [{ id?, x25519PublicKey, mlKemPublicKey }].",
+                  "description": "A JSON string (not an array) of [{ id?, x25519PublicKey, mlKemPublicKey }], at least one entry, keys in hex (X25519 and ML-KEM-768). Each id is copied to the matching entry of the result.",
                   "maxLength": 1048576
                 },
                 "keyHandle": {
@@ -690,7 +690,7 @@
           },
           {
             "name": "crypto_hybrid_kem_multi_decapsulate",
-            "description": "Decapsulate a multi-recipient post-quantum hybrid KEM key using server-held x25519 and ml-kem-768 key handles. Returns a symmetric-256 keyHandle for the recovered DEK.",
+            "description": "Recover the data key from crypto_hybrid_kem_multi_encapsulate as one recipient, with that recipient's 'x25519' and 'ml-kem-768' key handles. Either pass the whole recipients array and pick an entry with recipientId or recipientIndex (default 0), or pass one entry's ephemeralPublicKey, mlKemCiphertext and wrappedKey directly, which take precedence. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt. Returns JSON {algorithm, keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -709,21 +709,21 @@
                 },
                 "ephemeralPublicKey": {
                   "type": "string",
-                  "description": "Hex-encoded sender ephemeral X25519 public key (64 hex characters).",
+                  "description": "ephemeralPublicKey of one entry of the crypto_hybrid_kem_multi_encapsulate result (hex, 64 characters). Use with mlKemCiphertext and wrappedKey instead of recipients.",
                   "minLength": 64,
                   "maxLength": 64,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "mlKemCiphertext": {
                   "type": "string",
-                  "description": "Hex-encoded ML-KEM-768 ciphertext (2176 hex characters).",
+                  "description": "mlKemCiphertext of the same entry (hex ML-KEM-768 ciphertext, 2176 characters).",
                   "minLength": 2,
                   "maxLength": 2176,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
                 },
                 "wrappedKey": {
                   "type": "string",
-                  "description": "Base64-encoded wrapped DEK (RFC 3394 AES Key Wrap).",
+                  "description": "wrappedKey of the same entry: the data key under RFC 3394 AES Key Wrap, base64.",
                   "maxLength": 1048576
                 },
                 "encryptedKey": {
@@ -733,12 +733,12 @@
                 },
                 "recipients": {
                   "type": "string",
-                  "description": "Optional JSON-serialized array of encrypted recipient objects: [{ id?, ephemeralPublicKey, mlKemCiphertext, encryptedKey }].",
+                  "description": "The recipients array of the crypto_hybrid_kem_multi_encapsulate result, as a JSON string. Pick your entry with recipientId or recipientIndex.",
                   "maxLength": 1048576
                 },
                 "recipientId": {
                   "type": "string",
-                  "description": "Optional recipient ID to select from recipients array.",
+                  "description": "The id of your entry in recipients; takes precedence over recipientIndex.",
                   "maxLength": 1048576
                 },
                 "recipientIndex": {
@@ -760,14 +760,14 @@
           },
           {
             "name": "crypto_sign",
-            "description": "Sign data with a key handle. The algorithm follows the key: Ed25519, RSASSA-PSS (SHA-256), ECDSA (SHA-256; SHA-384 on P-384), ML-DSA (44, 65, 87, FIPS 204), or HMAC-SHA256.",
+            "description": "Sign a text string (its UTF-8 bytes) with a key handle; the scheme follows the key: ed25519 gives 'ed25519', rsa 'rsa-pss' (SHA-256, MGF1, digest-length salt), ecc 'ecdsa-sha256' ('ecdsa-sha384' on secp384r1, DER-encoded), ml-dsa-44/65/87 'ml-dsa-44/65/87', and hmac-sha256 an HMAC tag. Reads the key only and stores nothing. Check the result with crypto_verify; for an unkeyed digest use crypto_hash. Returns JSON {algorithm, signature (hex)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "data": {
                   "type": "string",
-                  "description": "Data string to sign.",
+                  "description": "Text to sign; its UTF-8 bytes are signed.",
                   "maxLength": 1048576
                 },
                 "keyHandle": {
@@ -790,19 +790,19 @@
           },
           {
             "name": "crypto_verify",
-            "description": "Verify a signature against a public key (SPKI PEM or ML-DSA hex) or a key handle (also HMAC-SHA256). Pass exactly one of publicKey or keyHandle.",
+            "description": "Check a hex signature from crypto_sign over the same text. Pass exactly one of publicKey (SPKI PEM for Ed25519, RSA or ECDSA, or the ML-DSA hex public key crypto_generate_key returns) or keyHandle (needed for HMAC); the scheme follows the key, as in crypto_sign. Private key PEMs are refused. Reads only and stores nothing. A signature that does not match is a normal result, not an error: Returns JSON {algorithm, valid (true or false)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "data": {
                   "type": "string",
-                  "description": "Original data string.",
+                  "description": "The exact text that was signed.",
                   "maxLength": 1048576
                 },
                 "signature": {
                   "type": "string",
-                  "description": "Hex-encoded signature.",
+                  "description": "Hex signature: the signature field of the crypto_sign result.",
                   "minLength": 2,
                   "maxLength": 16384,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
@@ -833,19 +833,19 @@
           },
           {
             "name": "crypto_hash",
-            "description": "Compute cryptographic digest (SHA-256, SHA-384, SHA-512, SHA3-256, BLAKE2b512).",
+            "description": "Compute an unkeyed digest of a text string with SHA-256 (default), SHA-384, SHA-512, SHA3-256 or BLAKE2b-512, for integrity checks and fingerprints. A digest proves nothing about who made the data: use crypto_sign and crypto_verify for that, or crypto_sign with an hmac-sha256 key for a keyed MAC. Reads and stores nothing on the server. Returns JSON {algorithm, digest, bytes}: digest is the lowercase hex of the digest, bytes its length in bytes (32 for sha256 and sha3-256, 48 for sha384, 64 for sha512 and blake2b512).",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "data": {
                   "type": "string",
-                  "description": "Data string to hash.",
+                  "description": "Text to hash; its UTF-8 bytes are digested. To hash binary data, the caller must encode it as text first (the digest is then of that text).",
                   "maxLength": 1048576
                 },
                 "algorithm": {
                   "type": "string",
-                  "description": "Hash algorithm.",
+                  "description": "Digest algorithm. Default is 'sha256'.",
                   "enum": [
                     "sha256",
                     "sha384",
@@ -868,7 +868,7 @@
           },
           {
             "name": "crypto_kms_wrap",
-            "description": "Wrap the Data Encryption Key (DEK) a symmetric-256 key handle refers to under a Key Encryption Key held by a KMS provider. Only the 'local' provider is configured.",
+            "description": "Wrap (encrypt) the symmetric-256 key behind keyHandle under a key-encryption key (KEK) named by keyId, so it can be kept outside the server; crypto_kms_unwrap reverses it. Only provider 'local' works: an in-process KEK created on the first wrap for each keyId (at most 64 keyIds), never exported and lost on restart, so a wrapped key cannot be unwrapped after the server restarts. No network call. Returns JSON {provider, keyId, status ('wrapped'), wrappedKey (hex)}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -904,7 +904,7 @@
           },
           {
             "name": "crypto_kms_unwrap",
-            "description": "Unwrap a DEK previously wrapped by crypto_kms_wrap in this server process into a symmetric-256 key handle. Only the 'local' provider is configured. Secret key material stays inside the server; only an opaque keyHandle is returned.",
+            "description": "Reverse crypto_kms_wrap: decrypt wrappedKey with the KEK named by keyId in this server process and store the recovered key as a new symmetric-256 handle (the key itself is never returned), ready for crypto_decrypt. Fails if keyId was never used to wrap in this process (KEKs do not survive a restart) or the key was wrapped under another keyId. Only provider 'local' works; no network call. Returns JSON {provider, keyId, status ('unwrapped'), keyHandle}. Secret key material stays inside the server; only an opaque keyHandle is returned.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
@@ -922,7 +922,7 @@
                 },
                 "wrappedKey": {
                   "type": "string",
-                  "description": "Hex-encoded wrapped key payload.",
+                  "description": "The wrappedKey field (hex) of a crypto_kms_wrap result made with the same keyId.",
                   "minLength": 2,
                   "maxLength": 1024,
                   "pattern": "^(?:[0-9a-fA-F]{2})*$"
@@ -941,14 +941,14 @@
           },
           {
             "name": "crypto_audit_cbom",
-            "description": "Generate a Cryptographic Bill of Materials (CBOM) inventory from cryptographic identifiers.",
+            "description": "Rate a comma-separated list of algorithm names by quantum risk, as a Cryptographic Bill of Materials (CBOM) summary. It matches the names you pass, trimmed and uppercased; it does not scan code, keys or this server, and changes nothing. Use crypto_inspect_key to label a key instead. Names containing ML-KEM, ML-DSA, SLH-DSA or KYBER are quantum-resistant ('QUANTUM-SAFE'); RSA, ECDSA, ECDH or ED25519 are 'HIGH (HNDL Vulnerable to CRQC)'; exactly MD5, SHA-1, DES, 3DES or RC4 are 'CRITICAL (Deprecated)'; anything else is 'LOW'. Returns JSON {bomFormat ('CycloneDX-CBOM-1.6'; the summary is not a full CycloneDX document), totalAudited, quantumSafeCount, vulnerableCount (every entry that is not quantum-resistant, symmetric ones included), components: [{algorithm, quantumResistant, securityRisk, standard}]}.",
             "inputSchema": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
                 "algorithms": {
                   "type": "string",
-                  "description": "Comma-separated list of algorithm names to evaluate (e.g. 'RSA-2048,AES-256-GCM,ML-KEM-768,SHA-1').",
+                  "description": "Comma-separated algorithm names, matched case-insensitively, e.g. 'RSA-2048,AES-256-GCM,ML-KEM-768,SHA-1'. Empty entries are skipped.",
                   "maxLength": 4096
                 }
               },

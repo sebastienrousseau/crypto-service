@@ -3,6 +3,7 @@
 import { MCPTool, MCPToolParameterProperty } from "../types";
 import { MAX_KEYS } from "./keystore";
 import { annotationsFor } from "./annotations";
+import { MAX_KEK_LABELS } from "./kms";
 import { STREAM_TOOLS } from "./stream-definitions";
 import {
   HANDLE_NOTE,
@@ -83,7 +84,7 @@ const KEK_LABEL: MCPToolParameterProperty = {
 const KEY_TOOLS: MCPTool[] = [
   {
     name: "crypto_generate_key",
-    description: `Generate a key inside the server: a classical (RSA, ECC, Ed25519) or post-quantum (ML-KEM 512/768/1024 FIPS 203, ML-DSA 44/65/87 FIPS 204) keypair, a 256-bit symmetric key, or an HMAC-SHA256 key. Returns a keyHandle and, for keypairs, the public key. ${HANDLE_NOTE}`,
+    description: `Generate a new key inside the server and store it under a new handle. Pick the type by use: 'ed25519', 'rsa', 'ecc', 'ml-dsa-44/65/87' (FIPS 204) or 'hmac-sha256' for crypto_sign; 'symmetric-256' for crypto_encrypt and crypto_kms_wrap; 'x25519' and 'ml-kem-512/768/1024' (FIPS 203) as recipient keys for the KEM tools, and 'ml-kem-768' for the stream tools. Use crypto_key_import for a key that already exists. The store holds ${MAX_KEYS} keys; one more destroys the least recently used. Returns JSON {keyHandle, type, createdAt (ISO 8601)} plus public metadata as it applies: publicKey (SPKI PEM for rsa, ecc and ed25519; hex for x25519, ml-kem and ml-dsa), bits, curve, standard, securityCategory, quantumSafe, encoding, usage, source. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -108,7 +109,7 @@ const KEY_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_key_list",
-    description: `List the key handles this server holds, with each key's type and public metadata. At most ${MAX_KEYS} keys are held; beyond that the least recently used key is destroyed.`,
+    description: `List every key this server process holds, least recently used first, with public metadata only. Use it to find a lost handle or check a key's type before another call; it changes nothing. Handles exist only while the server runs, and once ${MAX_KEYS} keys are held, adding one destroys the least recently used; crypto_key_destroy removes one now. Returns JSON {keys (the objects crypto_generate_key returns: keyHandle, type, createdAt, public metadata), capacity (${MAX_KEYS})}.`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -118,7 +119,7 @@ const KEY_TOOLS: MCPTool[] = [
   {
     name: "crypto_key_destroy",
     description:
-      "Destroy a key: overwrite its secret bytes where the runtime allows and invalidate its handle.",
+      "Destroy a key at once: raw secret bytes (symmetric, HMAC, X25519, ML-KEM, ML-DSA) are overwritten with zeros, RSA, ECC and Ed25519 private keys are dropped (the runtime cannot wipe them), and the handle stops working. Irreversible: data encrypted only under that key can no longer be decrypted. Find handles with crypto_key_list. Returns JSON {keyHandle, destroyed (true)}; an unknown or already destroyed handle returns an error.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -128,7 +129,7 @@ const KEY_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_key_import",
-    description: `Import an existing key from a file in the directory the server operator set in ${KEY_DIR_ENV} (disabled when it is unset). Reads an unencrypted PKCS#8 PEM private key (Ed25519, RSA 2048/3072/4096, ECDSA P-256/P-384/secp256k1; the type comes from the key) or a raw 32-byte key, as 32 binary bytes or 64 hex digits, imported as 'symmetric-256' (default) or 'hmac-sha256'. Files over ${MAX_KEY_FILE_BYTES} bytes are refused. The key bytes never pass through the conversation. ${HANDLE_NOTE}`,
+    description: `Import an existing key from a file in the directory the server operator set in ${KEY_DIR_ENV} (disabled when it is unset); use crypto_generate_key for a new key. Reads an unencrypted PKCS#8 PEM private key (Ed25519, RSA 2048/3072/4096, ECDSA P-256/P-384/secp256k1; the type comes from the key) or a raw 32-byte key, as 32 binary bytes or 64 hex digits, imported as 'symmetric-256' (default) or 'hmac-sha256'. Files over ${MAX_KEY_FILE_BYTES} bytes are refused. The key bytes never pass through the conversation. Returns JSON {keyHandle, type, createdAt, source ('crypto_key_import')} plus public metadata as it applies: publicKey (SPKI PEM), bits, curve, quantumSafe, usage. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -150,14 +151,15 @@ const KEY_TOOLS: MCPTool[] = [
   {
     name: "crypto_inspect_key",
     description:
-      "Inspect and parse PEM certificate, public key, or OpenPGP armored block.",
+      "Label a PEM or OpenPGP armored key by its header line and give it a short fingerprint. It does not parse or validate the key: type is read from the BEGIN line ('OpenPGP Key Block', 'RSA', 'ECC', 'SPKI Public Key', 'PKCS#8 Private Key', or 'unknown', as for a certificate). Nothing is stored. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM', 'OpenPGP' or 'Raw'), type, fingerprint ('0x' and the first 32 hex digits of SHA-256 over the trimmed text; not an OpenPGP or SSH fingerprint), length (characters of the trimmed text)}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         keyData: {
           type: "string",
-          description: "PEM or armored key string.",
+          description:
+            "A PEM block (-----BEGIN ...) or an OpenPGP armored block. Surrounding whitespace is ignored.",
           maxLength: MAX_KEY_LENGTH,
         },
       },
@@ -169,12 +171,12 @@ const KEY_TOOLS: MCPTool[] = [
 const CIPHER_TOOLS: MCPTool[] = [
   {
     name: "crypto_encrypt",
-    description: `Encrypt plaintext with authenticated encryption (AES-256-GCM or ChaCha20-Poly1305) under a symmetric-256 key handle. Without keyHandle, a new key is generated and its handle returned. ${HANDLE_NOTE}`,
+    description: `Encrypt a text string with AES-256-GCM (default) or ChaCha20-Poly1305 under a symmetric-256 key handle, with a fresh random 12-byte nonce on every call. Without keyHandle a new symmetric-256 key is generated and stored: keep its handle, since crypto_decrypt needs it. Use crypto_stream_encrypt or crypto_stream_multi_encrypt when the recipient holds only public keys. Returns JSON {algorithm, keyHandle, generatedKey (true when a key was created), ciphertext, iv, authTag}, the last three in hex. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        plaintext: text("Plaintext string to encrypt."),
+        plaintext: text("Text to encrypt; its UTF-8 bytes are encrypted."),
         algorithm: oneOf(
           "Encryption algorithm ('aes-256-gcm' or 'chacha20-poly1305'). Default is 'aes-256-gcm'.",
           AEAD_ALGORITHMS,
@@ -189,26 +191,36 @@ const CIPHER_TOOLS: MCPTool[] = [
   {
     name: "crypto_decrypt",
     description:
-      "Decrypt and authenticate an AES-256-GCM or ChaCha20-Poly1305 ciphertext with a symmetric-256 key handle.",
+      "Authenticate and decrypt crypto_encrypt output: pass its ciphertext, iv and authTag unchanged, with the same symmetric-256 keyHandle and algorithm. If the key, nonce, tag, algorithm or ciphertext do not match, it returns an error and no plaintext. Use crypto_stream_decrypt or crypto_stream_multi_decrypt for STREAM ciphertexts; a key from a KEM or crypto_kms_unwrap is a symmetric-256 handle and works here. Reads the key only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, plaintext}, plaintext as UTF-8 text.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        ciphertext: hex("Hex-encoded ciphertext.", 2 * MAX_TEXT_LENGTH, true),
+        ciphertext: hex(
+          "Hex ciphertext: the ciphertext field of the crypto_encrypt result.",
+          2 * MAX_TEXT_LENGTH,
+          true,
+        ),
         algorithm: oneOf(
-          "Algorithm used for encryption ('aes-256-gcm' or 'chacha20-poly1305'). Default is 'aes-256-gcm'.",
+          "The algorithm crypto_encrypt used (its algorithm field). Default is 'aes-256-gcm'.",
           AEAD_ALGORITHMS,
         ),
         keyHandle: keyHandle("Handle of the symmetric-256 key."),
-        iv: hex("Hex-encoded 96-bit nonce (24 hex characters).", 24),
-        authTag: hex("Hex-encoded 128-bit authentication tag.", 32),
+        iv: hex(
+          "Hex nonce: the iv field of the crypto_encrypt result (12 bytes, 24 hex characters).",
+          24,
+        ),
+        authTag: hex(
+          "Hex tag: the authTag field of the crypto_encrypt result (16 bytes, 32 hex characters).",
+          32,
+        ),
       },
       required: ["ciphertext", "keyHandle", "iv", "authTag"],
     },
   },
   {
     name: "crypto_kem_encapsulate",
-    description: `Encapsulate a shared secret to an ML-KEM (FIPS 203) public key (512, 768, 1024). Returns the KEM ciphertext for the recipient and a symmetric-256 keyHandle for the shared secret, usable with crypto_encrypt. ${HANDLE_NOTE}`,
+    description: `Establish a 256-bit shared key with the holder of an ML-KEM (FIPS 203) public key. The shared secret is stored as a new symmetric-256 key handle, for crypto_encrypt or crypto_kms_wrap; send the ciphertext to the recipient, who recovers the same key with crypto_kem_decapsulate. level must match the public key's size. Use crypto_hybrid_kem_encapsulate to combine it with X25519. Returns JSON {algorithm ('ml-kem-512', 'ml-kem-768' or 'ml-kem-1024'), ciphertext (hex), keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -230,21 +242,21 @@ const CIPHER_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_kem_decapsulate",
-    description: `Recover an ML-KEM shared secret with an ml-kem key handle (512, 768, 1024). Returns a symmetric-256 keyHandle for the shared secret. ${HANDLE_NOTE}`,
+    description: `Recipient side of crypto_kem_encapsulate: recover the 256-bit shared key from the sender's ciphertext with your 'ml-kem-512/768/1024' key handle. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt; level defaults to the key's own. Use crypto_hybrid_kem_decapsulate for hybrid ciphertexts. Returns JSON {algorithm, keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         keyHandle: keyHandle("Handle of the ml-kem key."),
         ciphertext: hex(
-          "Hex-encoded ML-KEM ciphertext (1536, 2176, or 3136 hex characters).",
+          "Hex ciphertext from the crypto_kem_encapsulate result (1536, 2176, or 3136 hex characters for ML-KEM-512, 768, 1024).",
           3136,
           true,
         ),
         level: {
           type: "integer",
           description:
-            "ML-KEM security level (512, 768, or 1024). Default is inferred from key or 768.",
+            "ML-KEM security level (512, 768, or 1024). Default is the level of the key behind keyHandle.",
           enum: ML_KEM_LEVELS,
         },
       },
@@ -253,7 +265,7 @@ const CIPHER_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_hybrid_kem_encapsulate",
-    description: `Encapsulate a shared secret using Post-Quantum Hybrid KEM (X25519 + ML-KEM, RFC 9180/10024). Returns the classical ephemeral public key, ML-KEM ciphertext, and a symmetric-256 keyHandle for the combined shared secret. ${HANDLE_NOTE}`,
+    description: `Establish a 256-bit shared key with a recipient's X25519 and ML-KEM public keys, combining both key exchanges (RFC 9180/10024 style hybrid). The key is stored as a new symmetric-256 handle for crypto_encrypt; send x25519EphemeralPublic and mlKemCiphertext to the recipient, who recovers it with crypto_hybrid_kem_decapsulate. Use crypto_kem_encapsulate for ML-KEM alone, crypto_hybrid_kem_multi_encapsulate for several recipients. Returns JSON {algorithm (e.g. 'x25519-ml-kem-768'), x25519EphemeralPublic (hex), mlKemCiphertext (hex), keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -279,7 +291,7 @@ const CIPHER_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_hybrid_kem_decapsulate",
-    description: `Recover a Post-Quantum Hybrid KEM shared secret (X25519 + ML-KEM) using server-held x25519 and ml-kem key handles. Returns a symmetric-256 keyHandle for the combined shared secret. ${HANDLE_NOTE}`,
+    description: `Recipient side of crypto_hybrid_kem_encapsulate: combine the sender's x25519EphemeralPublic and mlKemCiphertext with your own 'x25519' and 'ml-kem-512/768/1024' key handles to recover the same 256-bit shared key the sender holds. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt; the level defaults to the ML-KEM key's own. Use crypto_kem_decapsulate for ML-KEM alone and crypto_hybrid_kem_multi_decapsulate for a multi-recipient key. Returns JSON {algorithm (e.g. 'x25519-ml-kem-768'), keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -287,18 +299,18 @@ const CIPHER_TOOLS: MCPTool[] = [
         x25519KeyHandle: keyHandle("Handle of the recipient X25519 key."),
         mlKemKeyHandle: keyHandle("Handle of the recipient ML-KEM key."),
         x25519EphemeralPublic: hex(
-          "Hex-encoded sender ephemeral X25519 public key (64 hex characters).",
+          "The x25519EphemeralPublic field of the crypto_hybrid_kem_encapsulate result (hex, 64 characters).",
           X25519_PUBLIC_KEY_HEX,
         ),
         mlKemCiphertext: hex(
-          "Hex-encoded ML-KEM ciphertext (1536, 2176, or 3136 hex characters).",
+          "The mlKemCiphertext field of the crypto_hybrid_kem_encapsulate result (hex; 1536, 2176, or 3136 characters).",
           3136,
           true,
         ),
         level: {
           type: "integer",
           description:
-            "ML-KEM security level (512, 768, or 1024). Default is inferred from key or 768.",
+            "ML-KEM security level (512, 768, or 1024). Default is the level of the key behind mlKemKeyHandle.",
           enum: ML_KEM_LEVELS,
         },
       },
@@ -316,12 +328,12 @@ const SIGNATURE_TOOLS: MCPTool[] = [
   {
     name: "crypto_sign",
     description:
-      "Sign data with a key handle. The algorithm follows the key: Ed25519, RSASSA-PSS (SHA-256), ECDSA (SHA-256; SHA-384 on P-384), ML-DSA (44, 65, 87, FIPS 204), or HMAC-SHA256.",
+      "Sign a text string (its UTF-8 bytes) with a key handle; the scheme follows the key: ed25519 gives 'ed25519', rsa 'rsa-pss' (SHA-256, MGF1, digest-length salt), ecc 'ecdsa-sha256' ('ecdsa-sha384' on secp384r1, DER-encoded), ml-dsa-44/65/87 'ml-dsa-44/65/87', and hmac-sha256 an HMAC tag. Reads the key only and stores nothing. Check the result with crypto_verify; for an unkeyed digest use crypto_hash. Returns JSON {algorithm, signature (hex)}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        data: text("Data string to sign."),
+        data: text("Text to sign; its UTF-8 bytes are signed."),
         keyHandle: keyHandle(
           "Handle of an ed25519, rsa, ecc, ml-dsa, or hmac-sha256 key.",
         ),
@@ -332,13 +344,17 @@ const SIGNATURE_TOOLS: MCPTool[] = [
   {
     name: "crypto_verify",
     description:
-      "Verify a signature against a public key (SPKI PEM or ML-DSA hex) or a key handle (also HMAC-SHA256). Pass exactly one of publicKey or keyHandle.",
+      "Check a hex signature from crypto_sign over the same text. Pass exactly one of publicKey (SPKI PEM for Ed25519, RSA or ECDSA, or the ML-DSA hex public key crypto_generate_key returns) or keyHandle (needed for HMAC); the scheme follows the key, as in crypto_sign. Private key PEMs are refused. Reads only and stores nothing. A signature that does not match is a normal result, not an error: Returns JSON {algorithm, valid (true or false)}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        data: text("Original data string."),
-        signature: hex("Hex-encoded signature.", MAX_KEY_LENGTH, true),
+        data: text("The exact text that was signed."),
+        signature: hex(
+          "Hex signature: the signature field of the crypto_sign result.",
+          MAX_KEY_LENGTH,
+          true,
+        ),
         publicKey: {
           type: "string",
           description:
@@ -356,13 +372,18 @@ const SIGNATURE_TOOLS: MCPTool[] = [
   {
     name: "crypto_hash",
     description:
-      "Compute cryptographic digest (SHA-256, SHA-384, SHA-512, SHA3-256, BLAKE2b512).",
+      "Compute an unkeyed digest of a text string with SHA-256 (default), SHA-384, SHA-512, SHA3-256 or BLAKE2b-512, for integrity checks and fingerprints. A digest proves nothing about who made the data: use crypto_sign and crypto_verify for that, or crypto_sign with an hmac-sha256 key for a keyed MAC. Reads and stores nothing on the server. Returns JSON {algorithm, digest, bytes}: digest is the lowercase hex of the digest, bytes its length in bytes (32 for sha256 and sha3-256, 48 for sha384, 64 for sha512 and blake2b512).",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        data: text("Data string to hash."),
-        algorithm: oneOf("Hash algorithm.", HASH_ALGORITHMS),
+        data: text(
+          "Text to hash; its UTF-8 bytes are digested. To hash binary data, the caller must encode it as text first (the digest is then of that text).",
+        ),
+        algorithm: oneOf(
+          "Digest algorithm. Default is 'sha256'.",
+          HASH_ALGORITHMS,
+        ),
       },
       required: ["data"],
     },
@@ -372,8 +393,7 @@ const SIGNATURE_TOOLS: MCPTool[] = [
 const KMS_AND_AUDIT_TOOLS: MCPTool[] = [
   {
     name: "crypto_kms_wrap",
-    description:
-      "Wrap the Data Encryption Key (DEK) a symmetric-256 key handle refers to under a Key Encryption Key held by a KMS provider. Only the 'local' provider is configured.",
+    description: `Wrap (encrypt) the symmetric-256 key behind keyHandle under a key-encryption key (KEK) named by keyId, so it can be kept outside the server; crypto_kms_unwrap reverses it. Only provider 'local' works: an in-process KEK created on the first wrap for each keyId (at most ${MAX_KEK_LABELS} keyIds), never exported and lost on restart, so a wrapped key cannot be unwrapped after the server restarts. No network call. Returns JSON {provider, keyId, status ('wrapped'), wrappedKey (hex)}.`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -387,14 +407,18 @@ const KMS_AND_AUDIT_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_kms_unwrap",
-    description: `Unwrap a DEK previously wrapped by crypto_kms_wrap in this server process into a symmetric-256 key handle. Only the 'local' provider is configured. ${HANDLE_NOTE}`,
+    description: `Reverse crypto_kms_wrap: decrypt wrappedKey with the KEK named by keyId in this server process and store the recovered key as a new symmetric-256 handle (the key itself is never returned), ready for crypto_decrypt. Fails if keyId was never used to wrap in this process (KEKs do not survive a restart) or the key was wrapped under another keyId. Only provider 'local' works; no network call. Returns JSON {provider, keyId, status ('unwrapped'), keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         provider: KMS_PROVIDER,
         keyId: KEK_LABEL,
-        wrappedKey: hex("Hex-encoded wrapped key payload.", 1024, true),
+        wrappedKey: hex(
+          "The wrappedKey field (hex) of a crypto_kms_wrap result made with the same keyId.",
+          1024,
+          true,
+        ),
       },
       required: ["provider", "keyId", "wrappedKey"],
     },
@@ -402,7 +426,7 @@ const KMS_AND_AUDIT_TOOLS: MCPTool[] = [
   {
     name: "crypto_audit_cbom",
     description:
-      "Generate a Cryptographic Bill of Materials (CBOM) inventory from cryptographic identifiers.",
+      "Rate a comma-separated list of algorithm names by quantum risk, as a Cryptographic Bill of Materials (CBOM) summary. It matches the names you pass, trimmed and uppercased; it does not scan code, keys or this server, and changes nothing. Use crypto_inspect_key to label a key instead. Names containing ML-KEM, ML-DSA, SLH-DSA or KYBER are quantum-resistant ('QUANTUM-SAFE'); RSA, ECDSA, ECDH or ED25519 are 'HIGH (HNDL Vulnerable to CRQC)'; exactly MD5, SHA-1, DES, 3DES or RC4 are 'CRITICAL (Deprecated)'; anything else is 'LOW'. Returns JSON {bomFormat ('CycloneDX-CBOM-1.6'; the summary is not a full CycloneDX document), totalAudited, quantumSafeCount, vulnerableCount (every entry that is not quantum-resistant, symmetric ones included), components: [{algorithm, quantumResistant, securityRisk, standard}]}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -410,7 +434,7 @@ const KMS_AND_AUDIT_TOOLS: MCPTool[] = [
         algorithms: {
           type: "string",
           description:
-            "Comma-separated list of algorithm names to evaluate (e.g. 'RSA-2048,AES-256-GCM,ML-KEM-768,SHA-1').",
+            "Comma-separated algorithm names, matched case-insensitively, e.g. 'RSA-2048,AES-256-GCM,ML-KEM-768,SHA-1'. Empty entries are skipped.",
           maxLength: 4096,
         },
       },
