@@ -2,6 +2,7 @@
 
 import { MCPTool } from "../types";
 import {
+  HANDLE_NOTE,
   ML_KEM_768_PUBLIC_KEY_HEX,
   X25519_PUBLIC_KEY_HEX,
   hex,
@@ -13,7 +14,7 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_stream_encrypt",
     description:
-      "Encrypt plaintext using post-quantum hybrid STREAM AEAD (X25519 + ML-KEM-768 + XChaCha20-Poly1305) with anti-truncation protection. Returns base64 ciphertext.",
+      "Encrypt a text string to one recipient's public keys: X25519 + ML-KEM-768 hybrid key agreement, then XChaCha20-Poly1305 over fixed-size chunks, so a truncated ciphertext fails to decrypt. Needs no key handle and stores nothing: use it when you have only the recipient's public keys (from crypto_generate_key types 'x25519' and 'ml-kem-768', or elsewhere). Use crypto_stream_multi_encrypt for several recipients and crypto_encrypt with a key you hold. Returns JSON {algorithm, ciphertext (base64, the whole message), chunkSize}; the chunk size is not stored in the ciphertext, so give crypto_stream_decrypt the same chunkSize.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -29,7 +30,8 @@ export const STREAM_TOOLS: MCPTool[] = [
         ),
         chunkSize: {
           type: "integer",
-          description: "Chunk size in bytes (minimum 64, default 65536).",
+          description:
+            "Plaintext bytes per chunk; default 65536. The ciphertext does not record it: give crypto_stream_decrypt the same value.",
           minimum: 64,
         },
       },
@@ -39,19 +41,22 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_stream_decrypt",
     description:
-      "Decrypt a post-quantum hybrid STREAM AEAD ciphertext using server-held x25519 and ml-kem-768 key handles. Plaintext memory is wiped after decoding.",
+      "Decrypt a crypto_stream_encrypt ciphertext with the recipient's private keys held as an 'x25519' key handle and an 'ml-kem-768' key handle. The ciphertext does not record its chunk size, so pass the chunkSize used to encrypt unless it was the default. Wrong keys or a truncated or altered ciphertext return an error and no plaintext. Use crypto_stream_multi_decrypt for a multi-recipient ciphertext and crypto_decrypt for crypto_encrypt output. Reads the keys only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, plaintext}, plaintext as UTF-8 text.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        ciphertext: text("Base64-encoded STREAM ciphertext."),
+        ciphertext: text(
+          "Base64 ciphertext: the ciphertext field of the crypto_stream_encrypt result.",
+        ),
         x25519KeyHandle: keyHandle(
           "Handle of the recipient X25519 key (or 32-byte symmetric-256 key).",
         ),
         mlKemKeyHandle: keyHandle("Handle of the recipient ML-KEM-768 key."),
         chunkSize: {
           type: "integer",
-          description: "Chunk size used during encryption (default 65536).",
+          description:
+            "The chunkSize given to crypto_stream_encrypt; default 65536.",
           minimum: 64,
         },
       },
@@ -61,19 +66,19 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_stream_multi_encrypt",
     description:
-      "Encrypt plaintext for multiple recipients using post-quantum hybrid STREAM AEAD (X25519 + ML-KEM-768 + XChaCha20-Poly1305) with anti-truncation framing. Returns base64 ciphertext.",
+      "Encrypt a text string once for several recipients, each given by X25519 and ML-KEM-768 public keys; each gets a key slot, and any one can decrypt with crypto_stream_multi_decrypt. Chunks are sealed with XChaCha20-Poly1305, so a truncated ciphertext fails to decrypt. Needs no key handle and stores nothing. Recipient IDs are written unencrypted into the ciphertext header. Use crypto_stream_encrypt for a single recipient. Returns JSON {algorithm, ciphertext (base64, the whole message, chunk size included), recipientCount, chunkSize}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         plaintext: text("Plaintext string to encrypt."),
         recipients: text(
-          "JSON-serialized array of recipient public key descriptors: [{ recipientId, recipientX25519Public, recipientMlKemPublic }].",
+          "A JSON string (not an array) of [{ recipientId, recipientX25519Public, recipientMlKemPublic }], at least one entry: recipientId is 1 to 255 UTF-8 bytes and is stored unencrypted in the header; the keys are hex X25519 (64 characters) and ML-KEM-768 (2368 characters) public keys.",
         ),
         chunkSize: {
           type: "integer",
           description:
-            "Chunk size in bytes (minimum 1024, maximum 16777216, default 65536).",
+            "Plaintext bytes per chunk; default 65536. It is recorded in the ciphertext header, so the recipients need not be told.",
           minimum: 1024,
           maximum: 16777216,
         },
@@ -84,23 +89,25 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_stream_multi_decrypt",
     description:
-      "Decrypt a multi-recipient post-quantum hybrid STREAM AEAD ciphertext using server-held x25519 and ml-kem-768 key handles. Plaintext memory is wiped after decoding.",
+      "Decrypt a crypto_stream_multi_encrypt ciphertext as one of its recipients, with that recipient's 'x25519' and 'ml-kem-768' key handles. With recipientId only that recipient's slot is opened; without it every slot is tried. The chunk size is read from the ciphertext header, so leave chunkSize unset. Wrong keys, an unknown recipientId or a truncated or altered ciphertext return an error and no plaintext. Use crypto_stream_decrypt for single-recipient ciphertexts. Reads the keys only and stores nothing; the plaintext buffer is zeroed once decoded. Returns JSON {algorithm, recipientId (the slot that opened), plaintext (UTF-8 text)}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
-        ciphertext: text("Base64-encoded multi-recipient STREAM ciphertext."),
+        ciphertext: text(
+          "Base64 ciphertext: the ciphertext field of the crypto_stream_multi_encrypt result.",
+        ),
         x25519KeyHandle: keyHandle(
           "Handle of the recipient X25519 key (or 32-byte symmetric-256 key).",
         ),
         mlKemKeyHandle: keyHandle("Handle of the recipient ML-KEM-768 key."),
         recipientId: text(
-          "Optional recipient identifier for direct slot lookup.",
+          "Your recipientId as given to crypto_stream_multi_encrypt. Without it every slot is tried with your keys.",
         ),
         chunkSize: {
           type: "integer",
           description:
-            "Chunk size in bytes (minimum 1024, maximum 16777216, default 65536).",
+            "Overrides the chunk size recorded in the ciphertext header; leave unset.",
           minimum: 1024,
           maximum: 16777216,
         },
@@ -111,13 +118,13 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_hybrid_kem_multi_encapsulate",
     description:
-      "Encapsulate a symmetric key for multiple recipients using post-quantum hybrid KEM (X25519 + ML-KEM-768 + AES-256-GCM key wrapping). Returns recipient ciphertexts and a symmetric-256 keyHandle.",
+      "Create a fresh 256-bit data key, store it as a new symmetric-256 key handle, and wrap it separately for each recipient's X25519 + ML-KEM-768 public keys (AES key wrap under a per-recipient hybrid KEM key). Each recipient recovers it with crypto_hybrid_kem_multi_decapsulate; encrypt the data under keyHandle with crypto_encrypt. Wrapping an existing keyHandle is refused unless the server sets MCP_ALLOW_KEY_EXPORT=1. Use crypto_hybrid_kem_encapsulate for one recipient. Returns JSON {algorithm, keyHandle, recipients: [{id (if given), ephemeralPublicKey (hex), mlKemCiphertext (hex), wrappedKey (base64), encryptedKey (same value as wrappedKey)}]}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
       properties: {
         recipients: text(
-          "JSON-serialized array of recipient public key objects: [{ id?, x25519PublicKey, mlKemPublicKey }].",
+          "A JSON string (not an array) of [{ id?, x25519PublicKey, mlKemPublicKey }], at least one entry, keys in hex (X25519 and ML-KEM-768). Each id is copied to the matching entry of the result.",
         ),
         keyHandle: keyHandle(
           "Optional handle of an existing symmetric-256 key to encapsulate. Refused unless the server sets MCP_ALLOW_KEY_EXPORT=1, since it sends the key to the recipients. If omitted, a fresh 256-bit DEK is generated.",
@@ -128,8 +135,7 @@ export const STREAM_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_hybrid_kem_multi_decapsulate",
-    description:
-      "Decapsulate a multi-recipient post-quantum hybrid KEM key using server-held x25519 and ml-kem-768 key handles. Returns a symmetric-256 keyHandle for the recovered DEK.",
+    description: `Recover the data key from crypto_hybrid_kem_multi_encapsulate as one recipient, with that recipient's 'x25519' and 'ml-kem-768' key handles. Either pass the whole recipients array and pick an entry with recipientId or recipientIndex (default 0), or pass one entry's ephemeralPublicKey, mlKemCiphertext and wrappedKey directly, which take precedence. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt. Returns JSON {algorithm, keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -137,21 +143,23 @@ export const STREAM_TOOLS: MCPTool[] = [
         x25519KeyHandle: keyHandle("Handle of recipient X25519 key."),
         mlKemKeyHandle: keyHandle("Handle of recipient ML-KEM-768 key."),
         ephemeralPublicKey: hex(
-          "Hex-encoded sender ephemeral X25519 public key (64 hex characters).",
+          "ephemeralPublicKey of one entry of the crypto_hybrid_kem_multi_encapsulate result (hex, 64 characters). Use with mlKemCiphertext and wrappedKey instead of recipients.",
           X25519_PUBLIC_KEY_HEX,
         ),
         mlKemCiphertext: hex(
-          "Hex-encoded ML-KEM-768 ciphertext (2176 hex characters).",
+          "mlKemCiphertext of the same entry (hex ML-KEM-768 ciphertext, 2176 characters).",
           2176,
           true,
         ),
-        wrappedKey: text("Base64-encoded wrapped DEK (RFC 3394 AES Key Wrap)."),
+        wrappedKey: text(
+          "wrappedKey of the same entry: the data key under RFC 3394 AES Key Wrap, base64.",
+        ),
         encryptedKey: text("Alias for wrappedKey."),
         recipients: text(
-          "Optional JSON-serialized array of encrypted recipient objects: [{ id?, ephemeralPublicKey, mlKemCiphertext, encryptedKey }].",
+          "The recipients array of the crypto_hybrid_kem_multi_encapsulate result, as a JSON string. Pick your entry with recipientId or recipientIndex.",
         ),
         recipientId: text(
-          "Optional recipient ID to select from recipients array.",
+          "The id of your entry in recipients; takes precedence over recipientIndex.",
         ),
         recipientIndex: {
           type: "integer",

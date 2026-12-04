@@ -9,8 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- **MCP tool descriptions say what each tool returns and when to use it**: all 23 `crypto-mcp` tool descriptions now name every field of their JSON result and its encoding (hex or base64), the sibling tool to use instead, what the call stores or destroys, and its failure cases; parameter descriptions say where each value comes from (for example, `iv` is the `iv` field of the `crypto_encrypt` result). A new test calls every tool and fails when a description omits a field the result returns or names no sibling tool. Tool names, input schemas and behaviour are unchanged.
+
 ### Fixed
 
+- **`crypto_inspect_key` and `crypto_hybrid_kem_multi_encapsulate` descriptions claimed more than the code does**: `crypto_inspect_key` said it parses certificates and keys; it labels the text by its `BEGIN` line, reports a certificate as `unknown`, and fingerprints the trimmed text. `crypto_hybrid_kem_multi_encapsulate` said its key wrapping was AES-256-GCM; it is RFC 3394 AES key wrap. The README tools table is corrected too.
 - **GitHub licence detection**: the top-level `LICENSE` file only pointed to `LICENSE-APACHE` and `LICENSE-MIT`, so GitHub reported the licence as `NOASSERTION` and Glama scored it 0. It is removed; GitHub reads the two licence texts directly. README licence badges that linked to it now link to `LICENSE-APACHE`. The licence, `Apache-2.0 OR MIT`, is unchanged, and the per-package `LICENSE` files are untouched.
 
 ## [0.0.41] - 2026-11-30
