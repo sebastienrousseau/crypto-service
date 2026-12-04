@@ -7,6 +7,12 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- **GitHub licence detection**: the top-level `LICENSE` file only pointed to `LICENSE-APACHE` and `LICENSE-MIT`, so GitHub reported the licence as `NOASSERTION` and Glama scored it 0. It is removed; GitHub reads the two licence texts directly. README licence badges that linked to it now link to `LICENSE-APACHE`. The licence, `Apache-2.0 OR MIT`, is unchanged, and the per-package `LICENSE` files are untouched.
+
 ## [0.0.41] - 2026-11-30
 
 ### Added
