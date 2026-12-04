@@ -1,0 +1,42 @@
+{
+  "$schema": "https://glama.ai/api/mcp/v1/schemas/glama.json",
+  "maintainers": ["sebastienrousseau"],
+  "title": "crypto-service: cryptography tools for AI agents, with NIST FIPS 203 ML-KEM, ML-DSA and CycloneDX CBOM",
+  "display_name": "Crypto Service MCP",
+  "description": "Model Context Protocol server that gives AI assistants and agents cryptography tools without handing them key material. Exposes 23 tools over stdio, plus resources and prompts: key generation and import, AES-256-GCM and ChaCha20-Poly1305 encryption, ML-KEM-768 and hybrid key encapsulation, streaming and multi-recipient encryption, RSA-PSS, ECDSA, Ed25519 and ML-DSA signing and verification, hashing, envelope encryption with a local KMS provider, and CycloneDX 1.6 CBOM classification. Keys stay inside the server behind opaque handles; every tool call is checked against its JSON schema. Starts with no configuration; CRYPTO_MCP_KEY_DIR enables key import and MCP_ALLOW_KEY_EXPORT allows wrapping keys to client-chosen public keys. 100% test coverage, CodeQL and OpenSSF Scorecard run on every push to main, npm packages published with provenance.",
+  "version": "0.0.41",
+  "repository": "https://github.com/sebastienrousseau/crypto-service",
+  "homepage": "https://crypto-service.co",
+  "license": "Apache-2.0 OR MIT",
+  "language": "TypeScript",
+  "runtime": "node",
+  "categories": ["security", "developer-tools"],
+  "tags": [
+    "cryptography",
+    "encryption",
+    "post-quantum",
+    "pqc",
+    "ml-kem",
+    "ml-dsa",
+    "fips-203",
+    "key-management",
+    "kms",
+    "envelope-encryption",
+    "digital-signatures",
+    "hashing",
+    "aes-gcm",
+    "chacha20-poly1305",
+    "ed25519",
+    "cbom",
+    "cyclonedx",
+    "typescript"
+  ],
+  "mcpServers": {
+    "crypto-service": {
+      "command": "crypto-mcp"
+    }
+  },
+  "installation": {
+    "npm": "npm install -g @sebastienrousseau/crypto-mcp"
+  }
+}

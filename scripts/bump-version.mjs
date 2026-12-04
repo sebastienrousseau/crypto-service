@@ -2,10 +2,10 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //
 // Opens the next lockstep iteration: moves the root manifest, all 18
-// package manifests, CITATION.cff, the docs portal, the README and the
-// committed OpenAPI document from the current version to the next one,
-// and adds an "Unreleased" CHANGELOG section. The version moves
-// strictly one step (+0.0.1), so
+// package manifests, CITATION.cff, glama.json, the docs portal, the
+// README and the committed OpenAPI document from the current version to
+// the next one, and adds an "Unreleased" CHANGELOG section. The version
+// moves strictly one step (+0.0.1), so
 // the only argument is a check: `node scripts/bump-version.mjs 0.0.40`
 // refuses anything but the next version. check-manifests.mjs remains
 // the gate that every file agrees.
@@ -107,6 +107,8 @@ export function bump(root, from, to) {
     apply(p, (t) => bumpManifest(t, from, to)),
   );
   apply("CITATION.cff", (t) => bumpCitation(t, from, to));
+  // The Glama listing's version moves with the manifests.
+  apply("glama.json", (t) => bumpManifest(t, from, to));
   apply("CHANGELOG.md", (t) => openChangelog(t, to));
   textPaths(root).forEach((p) => apply(p, (t) => bumpText(t, from, to)));
   apply("README.md", (t) =>

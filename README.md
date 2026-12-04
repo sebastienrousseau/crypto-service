@@ -19,6 +19,7 @@
   <a href="https://www.bestpractices.dev/projects/15153"><img src="https://www.bestpractices.dev/projects/15153/badge" alt="OpenSSF Best Practices" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0%20OR%20MIT-blue.svg?style=for-the-badge" alt="License: Apache-2.0 OR MIT" /></a>
   <a href="https://github.com/sebastienrousseau/crypto-service/blob/main/docs/POLICIES.md"><img src="https://img.shields.io/badge/Node.js-%3E%3D22-93450a.svg?style=for-the-badge&logo=node.js" alt="Node.js 22 or newer" /></a>
+  <a href="https://glama.ai/mcp/servers/sebastienrousseau/crypto-service"><img src="https://glama.ai/mcp/servers/sebastienrousseau/crypto-service/badges/score.svg" alt="Glama MCP server score" height="28" /></a>
 </p>
 
 <p align="center">

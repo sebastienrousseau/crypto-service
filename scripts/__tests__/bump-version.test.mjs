@@ -110,6 +110,7 @@ function tree() {
     `{"version": "0.0.1"}`,
   );
   writeFileSync(join(root, "CITATION.cff"), `version: "0.0.1"\n`);
+  writeFileSync(join(root, "glama.json"), `{"version": "0.0.1"}`);
   writeFileSync(join(root, "CHANGELOG.md"), CHANGELOG);
   writeFileSync(join(root, "website/_layouts/a.html"), "<b>v0.0.1</b>");
   writeFileSync(join(root, "website/_layouts/notes.txt"), "v0.0.1");
@@ -133,6 +134,7 @@ describe("bump", () => {
       "package.json",
       "packages/crypto-a/package.json",
       "CITATION.cff",
+      "glama.json",
       "CHANGELOG.md",
       "website/_layouts/a.html",
       "openapi/crypto-service.openapi.yaml",
@@ -141,6 +143,10 @@ describe("bump", () => {
     assert.equal(
       readFileSync(join(root, "openapi/crypto-service.openapi.yaml"), "utf8"),
       'info:\n  version: "0.0.2"\n',
+    );
+    assert.equal(
+      readFileSync(join(root, "glama.json"), "utf8"),
+      `{"version": "0.0.2"}`,
     );
     assert.equal(
       readFileSync(join(root, "website/_layouts/a.html"), "utf8"),
@@ -181,7 +187,7 @@ describe("main", () => {
     const root = tree();
     const logs = [];
     assert.equal(main([], { root, log: (m) => logs.push(m) }), 0);
-    assert.deepEqual(logs, ["0.0.1 -> 0.0.2: 7 files"]);
+    assert.deepEqual(logs, ["0.0.1 -> 0.0.2: 8 files"]);
     assert.match(readFileSync(join(root, "package.json"), "utf8"), /0\.0\.2/);
   });
   it("accepts the next version as its argument", () => {
