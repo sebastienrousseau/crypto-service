@@ -555,7 +555,8 @@ describe("Crypto MCP Server Suite", () => {
         ]),
       });
 
-      expect(encap.algorithm).to.equal("multi-hybrid-kem-768-aes-256-gcm");
+      // The data key is wrapped with RFC 3394 AES key wrap, not AES-GCM.
+      expect(encap.algorithm).to.equal("multi-hybrid-kem-768-aes-256-kw");
       expect(encap.keyHandle).to.match(/^kh_/);
       expect(encap.recipients).to.have.length(2);
 
@@ -577,6 +578,8 @@ describe("Crypto MCP Server Suite", () => {
         recipientId: "bob",
       });
       expect(bobDecap.keyHandle).to.match(/^kh_/);
+      expect(aliceDecap.algorithm).to.equal("multi-hybrid-kem-768-aes-256-kw");
+      expect(bobDecap.algorithm).to.equal("multi-hybrid-kem-768-aes-256-kw");
 
       // Verify mutual derived DEK encrypts/decrypts between sender, Alice, and Bob
       const msg = "Multi-recipient broadcast message";

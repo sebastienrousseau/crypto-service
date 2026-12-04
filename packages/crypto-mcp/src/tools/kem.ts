@@ -125,6 +125,14 @@ export const hybridKemDecapsulateHandler: ToolHandler = async (args) => {
   return jsonResult({ algorithm, keyHandle });
 };
 
+/**
+ * What the multi-recipient tools do: a hybrid X25519 + ML-KEM-768 KEM
+ * per recipient derives a 256-bit key-encryption key, which wraps the
+ * data key with RFC 3394 AES key wrap. No content is encrypted here.
+ * Releases up to 0.0.41 reported "multi-hybrid-kem-768-aes-256-gcm".
+ */
+const MULTI_HYBRID_ALGORITHM = "multi-hybrid-kem-768-aes-256-kw";
+
 interface HybridRecipientInput {
   id?: string;
   x25519PublicKey: string;
@@ -181,7 +189,7 @@ export const hybridKemMultiEncapsulateHandler: ToolHandler = async (args) => {
   });
 
   return jsonResult({
-    algorithm: "multi-hybrid-kem-768-aes-256-gcm",
+    algorithm: MULTI_HYBRID_ALGORITHM,
     keyHandle,
     recipients: encryptedRecipients,
   });
@@ -267,7 +275,7 @@ export const hybridKemMultiDecapsulateHandler: ToolHandler = async (args) => {
   );
 
   return jsonResult({
-    algorithm: "multi-hybrid-kem-768-aes-256-gcm",
+    algorithm: MULTI_HYBRID_ALGORITHM,
     keyHandle,
   });
 };
