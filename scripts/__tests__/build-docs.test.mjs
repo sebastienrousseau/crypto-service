@@ -95,8 +95,7 @@ describe("assembleSite", () => {
       readFileSync(join(root, "public/images/logo.svg"), "utf8"),
       "logo",
     );
-    assert.equal(site("CNAME"), "docs.crypto-service.co\n");
-    assert.equal(site(".nojekyll"), "");
+    assert.equal(existsSync(join(root, "_site/CNAME")), false);
     assert.equal(site("packages/crypto-lib/functions/f.html"), "f");
     assert.equal(site("crypto-lib.html"), "lib home");
     assert.equal(site("functions/f.html"), "f");
@@ -120,10 +119,7 @@ describe("assembleSite", () => {
       assembleSite(root, () => {}),
       [],
     );
-    assert.equal(
-      readFileSync(join(root, "_site/CNAME"), "utf8").trim(),
-      "docs.crypto-service.co",
-    );
+    assert.ok(existsSync(join(root, "_site")));
   });
 });
 
@@ -131,6 +127,8 @@ describe("main", () => {
   function run(failSsg) {
     const root = write(temp("docs-"), {
       "packages/crypto-a/package.json": "{}",
+      "public/404/index.html":
+        '<head><meta name="robots" content="index"></head><body>gone</body>',
     });
     const commands = [];
     const out = { logs: [], errors: [] };
@@ -158,7 +156,12 @@ describe("main", () => {
       ["which ssg", undefined],
       [`${SYSTEM} build -f website/ssg.toml`, root],
     ]);
-    assert.ok(existsSync(join(root, "_site/CNAME")));
+    assert.ok(existsSync(join(root, "_site/404.html")));
+    assert.ok(existsSync(join(root, "_site/.assetsignore")));
+    assert.equal(
+      out.logs.at(-3),
+      "==> Prepared _site for Workers: 0 pages had inline code moved out",
+    );
     assert.equal(out.logs.at(-1), "==> Total workspace packages indexed: 1");
   });
   it("exits 1 when ssg fails, before touching _site", () => {
