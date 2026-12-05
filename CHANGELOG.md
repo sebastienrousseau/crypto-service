@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Package logos load on docs.crypto-service.co, GitHub and npm from cloudcdn.pro.** The 14 package READMEs point at `https://cloudcdn.pro/crypto-service/v1/logos/<package>.svg` instead of raw.githubusercontent.com, which the zone's `img-src` (now `'self' data: https://cloudcdn.pro`) blocked. The docs pages drop the README badges, live shields.io images the policy blocks, and the build fails on any other remote image.
 - **TypeDoc pages no longer log Content Security Policy errors.** The zone's `script-src 'self'; style-src 'self'` policy blocked TypeDoc's inline theme script and the inline alignment of its markdown tables on all 2,454 package pages. `scripts/lib/workers-site.mjs` moves the script to a file and the alignments to classes, and fails the build if inline code the policy blocks is left. TypeDoc's member visibility filters are off (`visibilityFilters: {}` in each `typedoc.json`): they need an inline `<style>` the policy blocks, so they never worked on the live site, and every member stays listed as before.
 
 ## [0.0.42] - 2026-12-05

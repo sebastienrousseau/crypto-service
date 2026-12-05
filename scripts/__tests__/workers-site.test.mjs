@@ -120,8 +120,19 @@ describe("externalizeInline", () => {
       "plain.html":
         '<head></head><body><script type="application/ld+json">{}</script></body>',
       "notes.txt": `<script>${THEME}</script>`,
+      "d/empty.html": "<p></p><p>x</p>",
+      "c/badges.html": `<p align="center"><img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-cli.svg" alt="logo" /></p>
+<p align="center">
+  <a href="https://ci"><img src="https://img.shields.io/github/ci.svg" alt="Build" /></a>
+  <IMG SRC='https://img.shields.io/badge/x.svg'>
+</p><p>kept <a href="/x">link</a></p>`,
     });
-    assert.equal(externalizeInline(root), 2);
+    assert.equal(externalizeInline(root), 3);
+    assert.equal(
+      read(root, "c/badges.html"),
+      `<p align="center"><img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-cli.svg" alt="logo" /></p>
+<p>kept <a href="/x">link</a></p>`,
+    );
 
     const scripts = readdirSync(join(root, "assets")).filter((f) =>
       f.endsWith(".js"),
@@ -142,6 +153,7 @@ describe("externalizeInline", () => {
       /\.csp-align-right\{text-align:right\}/,
     );
     assert.equal(read(root, "notes.txt"), `<script>${THEME}</script>`);
+    assert.equal(read(root, "d/empty.html"), "<p></p><p>x</p>");
   });
   it("fails, naming the page, when inline code the policy blocks is left", () => {
     for (const html of [
@@ -152,11 +164,14 @@ describe("externalizeInline", () => {
       '<button onclick="go()">x</button>',
       "<a href=x OnMouseOver = go()>x</a>",
       '<script type="module">go()</script>',
+      '<img src="https://raw.githubusercontent.com/o/r/main/logo.svg">',
+      "<IMG alt=x SRC=//evil.example/x.png>",
+      '<img src="http://cloudcdn.pro/x.svg">',
     ]) {
       const root = site({
         "bad.html": html,
         "good.html":
-          '<p>style = "plain text" and onload = "prose" stay</p><script type="application/ld+json">{}</script><script defer src="/a.js"></script>',
+          '<p>style = "plain text" and onload = "prose" stay</p><img src="/media/a.svg"><img src="data:image/png;base64,AA=="><img src="https://cloudcdn.pro/a.svg"><script type="application/ld+json">{}</script><script defer src="/a.js"></script>',
       });
       assert.throws(() => externalizeInline(root), /left in: bad\.html$/);
     }
