@@ -899,65 +899,6 @@ describe("Crypto MCP Server Suite", () => {
       ).to.include("Unknown key handle");
     });
 
-    it("executes crypto_inspect_key for PEM, OpenPGP, and raw keys", async () => {
-      const rsaPem = `-----BEGIN RSA PUBLIC KEY-----\nMIIBCgKCAQEA...\n-----END RSA PUBLIC KEY-----`;
-      const inspectRsa = await executeTool("crypto_inspect_key", {
-        keyData: rsaPem,
-      });
-      expect(JSON.parse(inspectRsa.content[0].text).type).to.equal("RSA");
-
-      const rsaPrivPem = `-----BEGIN RSA PRIVATE KEY-----\n...\n-----END RSA PRIVATE KEY-----`;
-      const inspectRsaPriv = await executeTool("crypto_inspect_key", {
-        keyData: rsaPrivPem,
-      });
-      expect(JSON.parse(inspectRsaPriv.content[0].text).type).to.equal("RSA");
-
-      const pgpArmored = `-----BEGIN PGP PUBLIC KEY BLOCK-----\nVersion: OpenPGP\n...\n-----END PGP PUBLIC KEY BLOCK-----`;
-      const inspectPgp = await executeTool("crypto_inspect_key", {
-        keyData: pgpArmored,
-      });
-      expect(JSON.parse(inspectPgp.content[0].text).format).to.equal("OpenPGP");
-
-      const ecPem = `-----BEGIN EC PRIVATE KEY-----\n...\n-----END EC PRIVATE KEY-----`;
-      const inspectEc = await executeTool("crypto_inspect_key", {
-        keyData: ecPem,
-      });
-      expect(JSON.parse(inspectEc.content[0].text).type).to.equal("ECC");
-
-      const ecPubPem = `-----BEGIN EC PUBLIC KEY-----\n...\n-----END EC PUBLIC KEY-----`;
-      const inspectEcPub = await executeTool("crypto_inspect_key", {
-        keyData: ecPubPem,
-      });
-      expect(JSON.parse(inspectEcPub.content[0].text).type).to.equal("ECC");
-
-      const spkiPem = `-----BEGIN PUBLIC KEY-----\n...\n-----END PUBLIC KEY-----`;
-      const inspectSpki = await executeTool("crypto_inspect_key", {
-        keyData: spkiPem,
-      });
-      expect(JSON.parse(inspectSpki.content[0].text).type).to.equal(
-        "SPKI Public Key",
-      );
-
-      const pkcs8Pem = `-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----`;
-      const inspectPkcs8 = await executeTool("crypto_inspect_key", {
-        keyData: pkcs8Pem,
-      });
-      expect(JSON.parse(inspectPkcs8.content[0].text).type).to.equal(
-        "PKCS#8 Private Key",
-      );
-
-      const raw = `random-binary-key-bytes`;
-      const inspectRaw = await executeTool("crypto_inspect_key", {
-        keyData: raw,
-      });
-      expect(JSON.parse(inspectRaw.content[0].text).format).to.equal("Raw");
-
-      const inspectEmpty = await executeTool("crypto_inspect_key", {
-        keyData: "",
-      });
-      expect(JSON.parse(inspectEmpty.content[0].text).type).to.equal("unknown");
-    });
-
     it("handles unknown tool and exception cases", async () => {
       const unknown = await executeTool("nonexistent_tool", {});
       expect(unknown.isError).to.be.true;

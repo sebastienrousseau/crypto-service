@@ -151,7 +151,7 @@ const KEY_TOOLS: MCPTool[] = [
   {
     name: "crypto_inspect_key",
     description:
-      "Label a PEM or OpenPGP armored key by its header line and give it a short fingerprint. It does not parse or validate the key: type is read from the BEGIN line ('OpenPGP Key Block', 'RSA', 'ECC', 'SPKI Public Key', 'PKCS#8 Private Key', or 'unknown', as for a certificate). Nothing is stored. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM', 'OpenPGP' or 'Raw'), type, fingerprint ('0x' and the first 32 hex digits of SHA-256 over the trimmed text; not an OpenPGP or SSH fingerprint), length (characters of the trimmed text)}.",
+      "Parse a certificate or key and fingerprint its public key. Accepts a PEM certificate, a PEM public key (SPKI or PKCS#1), a PEM private key (PKCS#8, PKCS#1 or SEC1, unencrypted), or a hex ML-KEM or ML-DSA public key as crypto_generate_key returns it; OpenPGP armored keys, encrypted private keys and other raw keys are refused with an error. Nothing is stored and no key material is returned. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM' or 'hex'), kind ('certificate', 'public-key' or 'private-key'), asymmetricKeyType (Node.js name, e.g. 'rsa', 'ec', 'ed25519', 'ml-kem-768'), modulusLength (RSA and DSA bits, when present), namedCurve (EC only), spkiSha256 (lowercase hex SHA-256 of the DER SubjectPublicKeyInfo, as openssl pkey -pubin -outform DER prints it; for a private key, of its public key), certificate (certificates only: {subject, issuer, validFrom, validTo (ISO 8601), serialNumber (hex)})}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -159,7 +159,7 @@ const KEY_TOOLS: MCPTool[] = [
         keyData: {
           type: "string",
           description:
-            "A PEM block (-----BEGIN ...) or an OpenPGP armored block. Surrounding whitespace is ignored.",
+            "A PEM block (-----BEGIN ...) or a hex ML-KEM / ML-DSA public key. Surrounding whitespace is ignored.",
           maxLength: MAX_KEY_LENGTH,
         },
       },

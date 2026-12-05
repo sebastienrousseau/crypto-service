@@ -12,7 +12,8 @@ import {
   kemDecapsulate,
   kemEncapsulate,
 } from "./kem";
-import { destroyKey, generateKey, inspectKey, listKeys } from "./keys";
+import { inspectKey } from "./inspect";
+import { destroyKey, generateKey, listKeys } from "./keys";
 import { kmsUnwrap, kmsWrap } from "./kms";
 import { ToolHandler, errorResult } from "./result";
 import { hash, sign, verify } from "./signing";
