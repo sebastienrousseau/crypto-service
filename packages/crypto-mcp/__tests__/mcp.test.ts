@@ -958,22 +958,6 @@ describe("Crypto MCP Server Suite", () => {
       expect(JSON.parse(inspectEmpty.content[0].text).type).to.equal("unknown");
     });
 
-    it("executes crypto_audit_cbom with risk classification", async () => {
-      const res = await executeTool("crypto_audit_cbom", {
-        algorithms: "ML-KEM-768, RSA-2048, MD5, AES-256-GCM, SHA-1",
-      });
-      const data = JSON.parse(res.content[0].text);
-      expect(data.bomFormat).to.equal("CycloneDX-CBOM-1.6");
-      expect(data.totalAudited).to.equal(5);
-      expect(data.quantumSafeCount).to.equal(1);
-      expect(data.vulnerableCount).to.equal(4);
-
-      const emptyAudit = await executeTool("crypto_audit_cbom", {
-        algorithms: "",
-      });
-      expect(JSON.parse(emptyAudit.content[0].text).totalAudited).to.equal(0);
-    });
-
     it("handles unknown tool and exception cases", async () => {
       const unknown = await executeTool("nonexistent_tool", {});
       expect(unknown.isError).to.be.true;

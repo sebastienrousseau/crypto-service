@@ -87,7 +87,7 @@ Add the server to your `claude_desktop_config.json` or `.cursor/mcp.json`:
 | `crypto_stream_multi_encrypt`         | STREAM encryption for several recipients                                                                   | `plaintext`, `recipients`, `chunkSize`                                                                                         |
 | `crypto_stream_multi_decrypt`         | Decrypt a multi-recipient STREAM ciphertext with one recipient's key handles                               | `ciphertext`, `x25519KeyHandle`, `mlKemKeyHandle`, `recipientId`, `chunkSize`                                                  |
 | `crypto_inspect_key`                  | Classify a PEM or OpenPGP armored key and fingerprint it                                                   | `keyData`                                                                                                                      |
-| `crypto_audit_cbom`                   | Classify algorithm names into a CBOM                                                                       | `algorithms`                                                                                                                   |
+| `crypto_audit_cbom`                   | Rate algorithm names by quantum risk in a CycloneDX 1.6 CBOM                                               | `algorithms`                                                                                                                   |
 
 Signature algorithms by key type: `ed25519` signs Ed25519, `rsa` signs RSASSA-PSS (SHA-256, MGF1-SHA-256, 32-byte salt), `ecc` signs ECDSA with SHA-256 (SHA-384 on P-384, DER-encoded), `ml-dsa-44`, `ml-dsa-65` and `ml-dsa-87` sign ML-DSA (FIPS 204), and `hmac-sha256` computes HMAC-SHA256.
 
