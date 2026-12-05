@@ -108,7 +108,14 @@ export interface CycloneDxCbom {
   version: number;
   metadata: {
     timestamp: string;
-    tools: Array<{ vendor: string; name: string; version: string }>;
+    tools: {
+      components: Array<{
+        type: "application";
+        publisher: string;
+        name: string;
+        version: string;
+      }>;
+    };
     component?:
       | {
           name: string;

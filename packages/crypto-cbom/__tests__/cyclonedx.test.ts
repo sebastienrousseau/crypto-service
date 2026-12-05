@@ -192,8 +192,30 @@ describe("CycloneDX 1.6 cryptoProperties", () => {
   });
 
   it("records the scanner's quantum classification as a property", () => {
-    expect(componentOf("aes-128-ecb").properties).to.deep.equal([
-      { name: "crypto-cbom:resistance-level", value: "DEPRECATED_BROKEN" },
+    expect(componentOf("aes-128-ecb").properties).to.deep.include({
+      name: "crypto-cbom:resistance-level",
+      value: "DEPRECATED_BROKEN",
+    });
+  });
+
+  it("records the defining standard as a property, not as a version", () => {
+    const component = componentOf("ml-kem-768");
+    expect(component).to.not.have.property("version");
+    expect(component.properties).to.deep.equal([
+      { name: "crypto-cbom:resistance-level", value: "QUANTUM_SAFE" },
+      { name: "crypto-cbom:standard", value: "NIST FIPS 203" },
+    ]);
+    const [bare] = generateCycloneDxCbom([
+      {
+        name: "Custom",
+        algorithm: "Custom",
+        type: "algorithm",
+        quantumResistant: false,
+        resistanceLevel: "QUANTUM_SAFE",
+      },
+    ]).components;
+    expect(bare.properties).to.deep.equal([
+      { name: "crypto-cbom:resistance-level", value: "QUANTUM_SAFE" },
     ]);
   });
 });
@@ -235,7 +257,10 @@ describe("auditCbom on a generated CycloneDX CBOM", () => {
       specVersion: "1.6",
       serialNumber: "urn:uuid:00000000-0000-0000-0000-000000000000",
       version: 1,
-      metadata: { timestamp: "2026-01-01T00:00:00Z", tools: [] },
+      metadata: {
+        timestamp: "2026-01-01T00:00:00Z",
+        tools: { components: [] },
+      },
       components: [
         {
           type: "cryptographic-asset",
@@ -247,9 +272,15 @@ describe("auditCbom on a generated CycloneDX CBOM", () => {
           name: "AES-128-CBC",
           cryptoProperties: { assetType: "algorithm" },
         },
+        {
+          type: "cryptographic-asset",
+          name: "AES-256-GCM",
+          cryptoProperties: { assetType: "algorithm" },
+        },
       ],
     });
     expect(audit.vulnerableCount).to.equal(1);
+    expect(audit.quantumSafeCount).to.equal(1);
     expect(audit.findings.map((f) => f.rule)).to.include(
       "TRANSITIONAL_CRYPTOGRAPHY",
     );

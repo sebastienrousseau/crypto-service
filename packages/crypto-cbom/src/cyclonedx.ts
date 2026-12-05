@@ -12,6 +12,7 @@ import {
   CycloneDxCryptoProperties,
   CycloneDxMode,
   CycloneDxPrimitive,
+  CycloneDxProperty,
 } from "./types";
 import { VERSION } from "./version";
 
@@ -129,6 +130,20 @@ function cryptoPropertiesOf(asset: CryptoAsset): CycloneDxCryptoProperties {
 export const RESISTANCE_PROPERTY = "crypto-cbom:resistance-level";
 
 /**
+ * The scanner's classification, and the standard that defines the asset:
+ * CycloneDX 1.6 has no field for an algorithm's standard, and `version`
+ * is the component's version, not the standard it follows.
+ */
+function propertiesOf(asset: CryptoAsset): CycloneDxProperty[] {
+  const properties: CycloneDxProperty[] = [
+    { name: RESISTANCE_PROPERTY, value: asset.resistanceLevel },
+  ];
+  if (asset.standard)
+    properties.push({ name: "crypto-cbom:standard", value: asset.standard });
+  return properties;
+}
+
+/**
  * Generates a CycloneDX 1.6 Cryptographic Bill of Materials (CBOM).
  */
 export function generateCycloneDxCbom(
@@ -141,9 +156,8 @@ export function generateCycloneDxCbom(
   const components: CycloneDxComponent[] = assets.map((asset) => ({
     type: "cryptographic-asset",
     name: asset.name,
-    version: asset.standard,
     cryptoProperties: cryptoPropertiesOf(asset),
-    properties: [{ name: RESISTANCE_PROPERTY, value: asset.resistanceLevel }],
+    properties: propertiesOf(asset),
   }));
 
   return {
@@ -153,13 +167,17 @@ export function generateCycloneDxCbom(
     version: 1,
     metadata: {
       timestamp,
-      tools: [
-        {
-          vendor: "Sebastien Rousseau",
-          name: "@sebastienrousseau/crypto-cbom",
-          version: VERSION,
-        },
-      ],
+      // CycloneDX 1.5 deprecated the tools array; tools are components.
+      tools: {
+        components: [
+          {
+            type: "application",
+            publisher: "Sebastien Rousseau",
+            name: "@sebastienrousseau/crypto-cbom",
+            version: VERSION,
+          },
+        ],
+      },
       component: {
         name: options.componentName || "cryptographic-application",
         // CycloneDX 1.6 makes component.version optional: omit it rather

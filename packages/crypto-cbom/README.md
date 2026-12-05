@@ -21,7 +21,7 @@ The auditor classifies each asset by algorithm name and returns a posture score 
 
 The result is a heuristic over names found in code or a CBOM. It is evidence you can use in a DORA or CRA assessment, not a compliance verdict.
 
-In CycloneDX output each detected asset is a `cryptographic-asset` component whose `cryptoProperties` use only CycloneDX 1.6 schema values: `assetType` (`algorithm`, `certificate`, `related-crypto-material`), and for an algorithm its `primitive`, `mode`, `cryptoFunctions` and, where known, `nistQuantumSecurityLevel` (FIPS 203 and 204 categories for ML-KEM and ML-DSA, 0 for algorithms Shor's algorithm breaks). The scanner's classification is kept as the `crypto-cbom:resistance-level` component property (`resistanceLevel` in SPDX output), and `auditCbom` reads it back; a CBOM from another tool is classified by component name.
+In CycloneDX output each detected asset is a `cryptographic-asset` component whose `cryptoProperties` use only CycloneDX 1.6 schema values: `assetType` (`algorithm`, `certificate`, `related-crypto-material`), and for an algorithm its `primitive`, `mode`, `cryptoFunctions` and, where known, `nistQuantumSecurityLevel` (FIPS 203 and 204 categories for ML-KEM and ML-DSA, 0 for algorithms Shor's algorithm breaks). The scanner's classification is kept as the `crypto-cbom:resistance-level` component property (`resistanceLevel` in SPDX output), and `auditCbom` reads it back; a CBOM from another tool is classified by component name. The standard that defines an asset (for example `NIST FIPS 203`) is the `crypto-cbom:standard` property, and the generator lists itself under `metadata.tools.components`.
 
 ## CLI Usage
 
