@@ -18,6 +18,9 @@
  *   filters, which Chrome reports under the same policy; the filters are
  *   off (visibilityFilters in each typedoc.json), so the element is created
  *   but never attached.
+ * - The zone's img-src allows only the site and https://cloudcdn.pro, where
+ *   the package logos live. The README badges (live shields.io images) are
+ *   dropped from the pages, and the build fails on any other remote image.
  * - .assetsignore keeps ssg's caches out of the upload, and the CNAME ssg
  *   writes and .nojekyll, files only GitHub Pages reads, are removed.
  */
@@ -47,7 +50,13 @@ const DETACHED_STYLE = 'document.createElement("style")';
 // What the zone's script-src 'self' and style-src 'self' still block: a
 // script element without src (other than JSON-LD), a <style> element, a
 // style attribute and an event-handler attribute, in any case.
+// A shields.io badge, with the link around it when there is one, and a
+// paragraph the badges leave empty.
+const BADGE =
+  /(?:<a\b[^>]*>\s*)?<img\b[^>]*\ssrc\s*=\s*["']?https:\/\/img\.shields\.io\/[^>]*>(?:\s*<\/a\s*>)?/gi;
+const EMPTY_PARAGRAPH = /<p\b[^>]*>\s*<\/p\s*>/gi;
 const BLOCKED = [
+  /<img\b[^>]*\ssrc\s*=\s*["']?(?!https:\/\/cloudcdn\.pro\/)(?:https?:)?\/\//i,
   /<script\b(?![^>]*\ssrc\s*=)(?![^>]*\stype\s*=\s*["']?application\/ld\+json)[^>]*>/i,
   /<style\b/i,
   /<[a-z][^>]*\sstyle\s*=/i,
@@ -129,8 +138,11 @@ function externalizePage(site, html, written) {
     INLINE_SCRIPT,
     (_, code) => `<script src="${scriptFile(site, code, written)}"></script>`,
   );
-  const aligned = scripts.replace(ALIGN_STYLE, ' class="csp-align-$1"');
-  if (aligned === scripts) return aligned;
+  const unbadged = scripts.includes("img.shields.io")
+    ? scripts.replace(BADGE, "").replace(EMPTY_PARAGRAPH, "")
+    : scripts;
+  const aligned = unbadged.replace(ALIGN_STYLE, ' class="csp-align-$1"');
+  if (aligned === unbadged) return aligned;
   return aligned.replace(
     "</head>",
     `<link rel="stylesheet" href="${ALIGN_CSS}"></head>`,

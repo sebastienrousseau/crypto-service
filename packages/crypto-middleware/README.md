@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/crypto-service/main/assets/crypto-middleware-logo.svg" alt="crypto-middleware logo" width="360" />
+  <img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-middleware.svg" alt="crypto-middleware logo" width="360" />
 </p>
 
 <h1 align="center">@sebastienrousseau/crypto-middleware</h1>

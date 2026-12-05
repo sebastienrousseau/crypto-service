@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/crypto-service/main/assets/crypto-testing-logo.svg" alt="crypto-testing logo" width="360" />
+  <img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-testing.svg" alt="crypto-testing logo" width="360" />
 </p>
 
 <h1 align="center">@sebastienrousseau/crypto-testing</h1>

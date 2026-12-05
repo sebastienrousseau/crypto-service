@@ -1,7 +1,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 OR MIT -->
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/sebastienrousseau/crypto-service/main/assets/crypto-wasm-logo.svg" alt="crypto-wasm logo" width="360" />
+  <img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-wasm.svg" alt="crypto-wasm logo" width="360" />
 </p>
 
 <h1 align="center">@sebastienrousseau/crypto-wasm</h1>
