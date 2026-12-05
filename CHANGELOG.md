@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [0.0.42] - Unreleased
+## [0.0.42] - 2026-12-05
 
 ### Added
 
@@ -713,6 +713,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Initial release with crypto-lib, crypto-api, crypto-cli, crypto-server
 - OpenPGP-based encryption, decryption, key generation, signing, verification
 
+[0.0.42]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.41...v0.0.42
 [0.0.41]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.40...v0.0.41
 [0.0.40]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.39...v0.0.40
 [0.0.39]: https://github.com/sebastienrousseau/crypto-service/compare/v0.0.38...v0.0.39
