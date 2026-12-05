@@ -163,7 +163,7 @@ describe("Crypto CBOM Suite", () => {
       expect(defaultCbom.serialNumber).to.include("urn:uuid:");
       expect(defaultCbom.components).to.have.lengthOf(2);
       expect(
-        defaultCbom.components[0]["crypto-properties"].algorithmProperties
+        defaultCbom.components[0].cryptoProperties?.algorithmProperties
           ?.nistQuantumSecurityLevel,
       ).to.equal(5);
 
@@ -324,7 +324,7 @@ describe("Crypto CBOM Suite", () => {
       cbom.components.push({
         type: "cryptographic-asset",
         name: "ECDSA-Fallback",
-        "crypto-properties": { assetType: "signature" },
+        cryptoProperties: { assetType: "algorithm" },
       });
 
       const audit = auditCbom(cbom);

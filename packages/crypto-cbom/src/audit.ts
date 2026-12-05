@@ -1,10 +1,12 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
+import { RESISTANCE_PROPERTY } from "./cyclonedx";
 import {
   AuditFinding,
   CbomAuditResult,
   CryptoAsset,
   CycloneDxCbom,
+  CycloneDxComponent,
   SpdxCbom,
   QuantumResistanceLevel,
 } from "./types";
@@ -55,15 +57,31 @@ function toAssets(
   if ("elements" in input) {
     return input.elements.map((e) => ({
       name: e.name,
-      resistanceLevel: classifyPrimitive(e.algorithm || e.name),
+      resistanceLevel:
+        knownLevel(e.resistanceLevel) ??
+        classifyPrimitive(e.algorithm || e.name),
     }));
   }
   return input.components.map((c) => ({
     name: c.name,
-    resistanceLevel: classifyPrimitive(
-      c["crypto-properties"]?.algorithmProperties?.primitive || c.name,
-    ),
+    resistanceLevel: knownLevel(recordedLevel(c)) ?? classifyPrimitive(c.name),
   }));
+}
+
+/**
+ * The classification this package's scanner recorded on a component; a
+ * CBOM from another tool has none and is classified by name instead.
+ */
+const recordedLevel = (component: CycloneDxComponent): string | undefined =>
+  component.properties?.find((p) => p.name === RESISTANCE_PROPERTY)?.value;
+
+/** `value` when it is a resistance level, else undefined. */
+function knownLevel(
+  value: string | undefined,
+): QuantumResistanceLevel | undefined {
+  return value !== undefined && Object.hasOwn(DEDUCTIONS, value)
+    ? (value as QuantumResistanceLevel)
+    : undefined;
 }
 
 /** Score deduction per resistance level. */

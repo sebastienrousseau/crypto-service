@@ -26,6 +26,7 @@ export function generateSpdxCbom(
       type: asset.type,
       algorithm: asset.algorithm,
       quantumSafe: asset.quantumResistant,
+      resistanceLevel: asset.resistanceLevel,
       standard: asset.standard,
     };
   });

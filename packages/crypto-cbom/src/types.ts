@@ -30,24 +30,66 @@ export interface CryptoAsset {
   line?: number | undefined;
 }
 
+// CycloneDX 1.6 enumerations (bom-1.6.schema.json, cryptoProperties).
+export type CycloneDxAssetType =
+  "algorithm" | "certificate" | "protocol" | "related-crypto-material";
+
+export type CycloneDxPrimitive =
+  | "drbg"
+  | "mac"
+  | "block-cipher"
+  | "stream-cipher"
+  | "signature"
+  | "hash"
+  | "pke"
+  | "xof"
+  | "kdf"
+  | "key-agree"
+  | "kem"
+  | "ae"
+  | "combiner"
+  | "other"
+  | "unknown";
+
+export type CycloneDxMode =
+  "cbc" | "ecb" | "ccm" | "gcm" | "cfb" | "ofb" | "ctr" | "other" | "unknown";
+
+export type CycloneDxCryptoFunction =
+  | "generate"
+  | "keygen"
+  | "encrypt"
+  | "decrypt"
+  | "digest"
+  | "tag"
+  | "keyderive"
+  | "sign"
+  | "verify"
+  | "encapsulate"
+  | "decapsulate"
+  | "other"
+  | "unknown";
+
+export interface CycloneDxAlgorithmProperties {
+  primitive: CycloneDxPrimitive;
+  parameterSetIdentifier?: string | undefined;
+  curve?: string | undefined;
+  mode?: CycloneDxMode | undefined;
+  cryptoFunctions?: CycloneDxCryptoFunction[] | undefined;
+  /** Classical security in bits. */
+  classicalSecurityLevel?: number | undefined;
+  /** NIST post-quantum security category, 0 (none met) to 6. */
+  nistQuantumSecurityLevel?: number | undefined;
+}
+
 export interface CycloneDxCryptoProperties {
-  assetType: CryptographicAssetType;
-  algorithmProperties?:
-    | {
-        primitive: string;
-        parameterSetIdentifier?: string | undefined;
-        curve?: string | undefined;
-        executionEnvironment?: string | undefined;
-        implementationPlatform?: string | undefined;
-        certificationLevel?: string | undefined;
-        mode?: string | undefined;
-        padding?: string | undefined;
-        cryptoFunctions?: string[] | undefined;
-        classicalSecurityLevel?: number | undefined;
-        nistQuantumSecurityLevel?: number | undefined;
-      }
-    | undefined;
+  assetType: CycloneDxAssetType;
+  algorithmProperties?: CycloneDxAlgorithmProperties | undefined;
   oid?: string | undefined;
+}
+
+export interface CycloneDxProperty {
+  name: string;
+  value: string;
 }
 
 export interface CycloneDxComponent {
@@ -55,7 +97,8 @@ export interface CycloneDxComponent {
   name: string;
   version?: string | undefined;
   purl?: string | undefined;
-  "crypto-properties": CycloneDxCryptoProperties;
+  cryptoProperties?: CycloneDxCryptoProperties | undefined;
+  properties?: CycloneDxProperty[] | undefined;
 }
 
 export interface CycloneDxCbom {
@@ -83,6 +126,8 @@ export interface SpdxElement {
   type: string;
   algorithm: string;
   quantumSafe: boolean;
+  /** The scanner's classification, which auditCbom reads back. */
+  resistanceLevel?: QuantumResistanceLevel | undefined;
   standard?: string | undefined;
 }
 
