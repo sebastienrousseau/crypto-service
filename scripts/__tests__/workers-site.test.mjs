@@ -120,6 +120,7 @@ describe("externalizeInline", () => {
       "plain.html":
         '<head></head><body><script type="application/ld+json">{}</script></body>',
       "notes.txt": `<script>${THEME}</script>`,
+      "d/empty.html": "<p></p><p>x</p>",
       "c/badges.html": `<p align="center"><img src="https://cloudcdn.pro/crypto-service/v1/logos/crypto-cli.svg" alt="logo" /></p>
 <p align="center">
   <a href="https://ci"><img src="https://img.shields.io/github/ci.svg" alt="Build" /></a>
@@ -152,6 +153,7 @@ describe("externalizeInline", () => {
       /\.csp-align-right\{text-align:right\}/,
     );
     assert.equal(read(root, "notes.txt"), `<script>${THEME}</script>`);
+    assert.equal(read(root, "d/empty.html"), "<p></p><p>x</p>");
   });
   it("fails, naming the page, when inline code the policy blocks is left", () => {
     for (const html of [

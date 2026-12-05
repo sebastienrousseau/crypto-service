@@ -138,9 +138,10 @@ function externalizePage(site, html, written) {
     INLINE_SCRIPT,
     (_, code) => `<script src="${scriptFile(site, code, written)}"></script>`,
   );
-  const unbadged = scripts.includes("img.shields.io")
-    ? scripts.replace(BADGE, "").replace(EMPTY_PARAGRAPH, "")
-    : scripts;
+  const stripped = scripts.replace(BADGE, "");
+  // Only a page that lost badges loses the paragraphs they leave empty.
+  const unbadged =
+    stripped === scripts ? scripts : stripped.replace(EMPTY_PARAGRAPH, "");
   const aligned = unbadged.replace(ALIGN_STYLE, ' class="csp-align-$1"');
   if (aligned === unbadged) return aligned;
   return aligned.replace(
