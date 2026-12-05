@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 //
 // Complexity gate across packages/*/src, per function: cyclomatic
-// complexity <= 10, cognitive complexity <= 15 (SonarSource's rule from
-// eslint-plugin-sonarjs), Halstead difficulty <= 30 (scripts/halstead.mjs)
+// complexity <= 10, cognitive complexity <= 15 (SonarSource's metric, scripts/
+// cognitive-complexity.mjs), Halstead difficulty <= 30 (scripts/halstead.mjs)
 // and <= 60 lines; and <= 500 lines per file. Existing offenders are
 // recorded in complexity-baseline.json; the gate fails when a new offender
 // appears or a recorded one gets worse. The baseline may only shrink:
@@ -20,7 +20,7 @@ const ROOT = fileURLToPath(new URL("..", import.meta.url));
 const HALSTEAD_MAX = 30;
 const RULES = {
   complexity: ["error", 10],
-  "sonarjs/cognitive-complexity": ["error", 15],
+  "local/cognitive-complexity": ["error", 15],
   "max-lines-per-function": [
     "error",
     { max: 60, skipBlankLines: true, skipComments: true },
@@ -40,8 +40,9 @@ const KEYWORDS = new Set(["if", "for", "while", "switch", "catch", "return"]);
 /**
  * A stable name for a function whose report carries none, from its first
  * line: the HTTP route it handles, the variable it is assigned to, or its
- * declared or method name (SonarJS reports name no function). Line numbers
- * would make every edit above the function look like a new offender.
+ * declared or method name (the cognitive-complexity report names no
+ * function). Line numbers would make every edit above the function look
+ * like a new offender.
  */
 export function enclosingName(line) {
   const route = /\.(get|post|put|patch|delete)\(\s*["'`]([^"'`]+)/.exec(line);
