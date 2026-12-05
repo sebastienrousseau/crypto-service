@@ -36,14 +36,23 @@ const FEEDS = [
   ["news-sitemap.xml", "url", /<loc>([^<]+)<\/loc>/],
 ];
 // A <script> with no attributes is executable inline code; JSON-LD and
-// external scripts carry attributes and are left alone.
-const INLINE_SCRIPT = /<script>([^<]+)<\/script>/g;
+// external scripts carry attributes and are left alone. Matched in any
+// case and with any end-tag spacing the HTML parser accepts.
+const INLINE_SCRIPT = /<script\s*>([^<]+)<\/script\b[^>]*>/gi;
 const ALIGN_STYLE = / style="text-align:(left|center|right)"/g;
 const ALIGN_CSS = "/assets/csp-align.css";
 const FILTER_STYLE =
   'document.head.appendChild(document.createElement("style"))';
 const DETACHED_STYLE = 'document.createElement("style")';
-const BLOCKED = [/<script>/, / style="/, /<style[\s>]/, / on[a-z]+="/];
+// What the zone's script-src 'self' and style-src 'self' still block: a
+// script element without src (other than JSON-LD), a <style> element, a
+// style attribute and an event-handler attribute, in any case.
+const BLOCKED = [
+  /<script\b(?![^>]*\ssrc\s*=)(?![^>]*\stype\s*=\s*["']?application\/ld\+json)[^>]*>/i,
+  /<style\b/i,
+  /<[a-z][^>]*\sstyle\s*=/i,
+  /<[a-z][^>]*\son[a-z]+\s*=/i,
+];
 
 /** Whether a feed or sitemap URL points at the 404 page. */
 export function isNotFound(url) {

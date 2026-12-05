@@ -116,7 +116,7 @@ describe("externalizeInline", () => {
     const page = `<head><title>p</title></head><body><script>${THEME}</script><table><tr><th style="text-align:left">a</th><td style="text-align:center">b</td><td style="text-align:right">c</td></tr></table></body>`;
     const root = site({
       "a/index.html": page,
-      "b/deep/page.html": `<head></head><body><script>${THEME}</script></body>`,
+      "b/deep/page.html": `<head></head><body><SCRIPT >${THEME}</script >\n<script src="/x.js"></script></body>`,
       "plain.html":
         '<head></head><body><script type="application/ld+json">{}</script></body>',
       "notes.txt": `<script>${THEME}</script>`,
@@ -135,7 +135,7 @@ describe("externalizeInline", () => {
     );
     assert.equal(
       read(root, "b/deep/page.html"),
-      `<head></head><body><script src="/assets/${scripts[0]}"></script></body>`,
+      `<head></head><body><script src="/assets/${scripts[0]}"></script>\n<script src="/x.js"></script></body>`,
     );
     assert.match(
       read(root, "assets/csp-align.css"),
@@ -146,10 +146,18 @@ describe("externalizeInline", () => {
   it("fails, naming the page, when inline code the policy blocks is left", () => {
     for (const html of [
       '<p style="color:red">x</p>',
+      "<P STYLE = 'color:red'>x</P>",
       "<style>p{}</style>",
+      "<STYLE media=all>p{}</STYLE>",
       '<button onclick="go()">x</button>',
+      "<a href=x OnMouseOver = go()>x</a>",
+      '<script type="module">go()</script>',
     ]) {
-      const root = site({ "bad.html": html, "good.html": "<p>ok</p>" });
+      const root = site({
+        "bad.html": html,
+        "good.html":
+          '<p>style = "plain text" and onload = "prose" stay</p><script type="application/ld+json">{}</script><script defer src="/a.js"></script>',
+      });
       assert.throws(() => externalizeInline(root), /left in: bad\.html$/);
     }
   });
