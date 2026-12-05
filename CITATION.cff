@@ -13,8 +13,8 @@ authors:
   - family-names: Rousseau
     given-names: Sebastien
     email: sebastienrousseau@users.noreply.github.com
-version: "0.0.41"
-date-released: "2026-11-30"
+version: "0.0.42"
+date-released: "2026-12-05"
 license: "Apache-2.0 OR MIT"
 repository-code: "https://github.com/sebastienrousseau/crypto-service"
 url: "https://crypto-service.co"
