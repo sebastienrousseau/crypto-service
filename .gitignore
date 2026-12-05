@@ -139,3 +139,6 @@ public.build-tmp/
 .ssg-cache/
 .ssg-plugin-cache.json
 
+
+# Wrangler state (website/wrangler.jsonc)
+.wrangler/

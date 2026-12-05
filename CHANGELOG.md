@@ -7,6 +7,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **docs.crypto-service.co is served from Cloudflare Workers**, not GitHub Pages. `website/wrangler.jsonc` deploys `_site` as Workers static assets: main deploys production, a pushed `feat/**` branch a workers.dev preview, and a pull request dry-runs both. The workflow installs ssg from its release archive, checked against `.github/ssg-sha256`, and fails when `.github/ssg-version` is not the latest ssg.
+- **The 404 page is a real 404.** It is published as a noindex `404.html` served for every missing path, `/404` returns a 404 status through a small Worker, and the page left the RSS, Atom and JSON feeds and the news sitemap.
+
+### Fixed
+
+- **TypeDoc pages no longer log Content Security Policy errors.** The zone's `script-src 'self'; style-src 'self'` policy blocked TypeDoc's inline theme script and the inline alignment of its markdown tables on all 2,454 package pages. `scripts/lib/workers-site.mjs` moves the script to a file and the alignments to classes, and fails the build if inline code the policy blocks is left. TypeDoc's member visibility filters are off (`visibilityFilters: {}` in each `typedoc.json`): they need an inline `<style>` the policy blocks, so they never worked on the live site, and every member stays listed as before.
+
 ## [0.0.42] - 2026-12-05
 
 ### Added

@@ -10,6 +10,7 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { runIfMain } from "./lib/cli.mjs";
+import { prepareForWorkers } from "./lib/workers-site.mjs";
 
 const ROOT_DIR = path.resolve(
   path.dirname(fileURLToPath(import.meta.url)),
@@ -133,10 +134,6 @@ export function assembleSite(root, log = console.log) {
     ]);
   }
 
-  // Ensure CNAME and .nojekyll for GitHub Pages
-  fs.writeFileSync(path.join(siteDir, "CNAME"), "docs.crypto-service.co\n");
-  fs.writeFileSync(path.join(siteDir, ".nojekyll"), "");
-
   const packageMeta = copyPackageDocs(packagesDir, siteDir, log);
   copyRootDocs(path.join(packagesDir, "crypto-lib", "docs"), siteDir);
 
@@ -178,6 +175,10 @@ export function main(
 
   log("==> 3. Assembling final site artifact at _site...");
   const packageMeta = assembleSite(root, log);
+  const changed = prepareForWorkers(path.join(root, "_site"));
+  log(
+    `==> Prepared _site for Workers: ${changed} pages had inline code moved out`,
+  );
 
   log("==> Unified Crypto Service documentation portal assembled at _site!");
   log(`==> Total workspace packages indexed: ${packageMeta.length}`);

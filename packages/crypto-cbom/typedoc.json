@@ -5,6 +5,7 @@
   "excludeInternal": true,
   "excludePrivate": true,
   "githubPages": false,
+  "visibilityFilters": {},
   "entryPointStrategy": "Expand",
   "entryPoints": ["./src"],
   "logLevel": "Verbose",

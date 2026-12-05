@@ -1,8 +1,16 @@
 name: Documentation
 
+# Builds the docs portal (TypeDoc for every package, the ssg portal, and
+# scripts/build-docs.mjs to assemble _site and prepare it for Workers) and
+# serves it from Cloudflare Workers static assets (website/wrangler.jsonc).
+# main deploys the production Worker on docs.crypto-service.co; a pushed
+# feat/** branch deploys the workers.dev preview; a pull request builds the
+# site and dry-runs both deploys. Needs the CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID secrets.
+
 on:
   push:
-    branches: [main]
+    branches: [main, "feat/**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -10,51 +18,95 @@ on:
 permissions:
   contents: read
 
+# One deploy per ref at a time; a newer push cancels the older run so the
+# deployed site always tracks the branch.
+concurrency:
+  group: docs-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  WRANGLER_VERSION: "4.168.0"
+
 jobs:
   build-docs:
+    name: Build and deploy docs portal
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      # This job deploys, so it neither restores nor saves a cache that
+      # another workflow could have written (zizmor cache-poisoning).
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: 22
-          cache: "pnpm"
+          package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r run build
-      - name: Install cargo-binstall
-        uses: cargo-bins/cargo-binstall@4d49f1d1ac88532b821c23d8f99c7ead3753d536 # v1.29.0
-      - name: Install ssg
+
+      # The pin must name the latest ssg release (~/Code/AGENTS.md §1.9), so
+      # this fails as soon as it falls behind, and the deploy waits for the
+      # bump. The version and its archive's SHA-256 live in .github/ so a
+      # bump is a two-line diff.
+      - name: Resolve the generator version
+        id: ssg_version
         run: |
-          cargo binstall --no-confirm ssg@0.0.77
-          ssg --version
+          version="$(tr -d '[:space:]' < .github/ssg-version)"
+          if [[ -z "${version}" ]]; then
+            echo "::error::no generator version in .github/ssg-version"
+            exit 1
+          fi
+          latest="$(curl -fsSL -A "crypto-service-docs (https://github.com/sebastienrousseau/crypto-service)" \
+            https://crates.io/api/v1/crates/ssg | jq -r .crate.max_stable_version)"
+          if [[ "${version}" != "${latest}" ]]; then
+            echo "::error::.github/ssg-version is ${version}, but the latest ssg is ${latest}; move the pin up"
+            exit 1
+          fi
+          echo "version=${version}" >> "${GITHUB_OUTPUT}"
+
+      # The release archive (x86_64 musl), checked against the SHA-256 in
+      # .github/ssg-sha256. Bump both files together.
+      - name: Install ssg
+        env:
+          SSG_VERSION: ${{ steps.ssg_version.outputs.version }}
+        run: |
+          sha="$(tr -d '[:space:]' < .github/ssg-sha256)"
+          base="https://github.com/sebastienrousseau/static-site-generator/releases/download/v${SSG_VERSION}"
+          archive="ssg-v${SSG_VERSION}-x86_64-unknown-linux-musl.tar.gz"
+          curl -fsSL --proto '=https' -o "${RUNNER_TEMP}/${archive}" "${base}/${archive}"
+          cd "${RUNNER_TEMP}"
+          echo "${sha}  ${archive}" | sha256sum -c -
+          mkdir -p "${HOME}/.local/bin"
+          tar -xzf "${archive}" -C "${HOME}/.local/bin" ssg
+          echo "${HOME}/.local/bin" >> "${GITHUB_PATH}"
+          "${HOME}/.local/bin/ssg" --version
+
       - name: Build the PRISM documentation portal & package references
         run: node scripts/build-docs.mjs
-      - name: Setup Pages
-        if: github.event_name != 'pull_request'
-        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
-      - name: Upload artifact
-        if: github.event_name != 'pull_request'
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
-        with:
-          path: "_site"
 
-  deploy-pages:
-    if: github.event_name != 'pull_request'
-    needs: build-docs
-    runs-on: ubuntu-latest
-    concurrency:
-      group: "pages"
-      cancel-in-progress: false
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+      - name: Dry run (preview and production)
+        if: github.event_name == 'pull_request'
+        working-directory: website
+        run: |
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=""
+          npx --yes "wrangler@${WRANGLER_VERSION}" deploy --dry-run --env=production
+
+      # npx rather than cloudflare/wrangler-action: the action runs
+      # `npm i wrangler` inside this pnpm workspace, where npm fails.
+      - name: Deploy preview (workers.dev)
+        if: github.event_name != 'pull_request' && github.ref != 'refs/heads/main'
+        working-directory: website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=""
+
+      - name: Deploy production (docs.crypto-service.co)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        working-directory: website
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx --yes "wrangler@${WRANGLER_VERSION}" deploy --env=production
