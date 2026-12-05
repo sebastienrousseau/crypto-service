@@ -11,11 +11,19 @@ const pkg = JSON.parse(
 
 describe("Crypto CBOM version reporting", () => {
   it("reports the package.json version as the CycloneDX tool version", () => {
+    // CycloneDX 1.5 deprecated the tools array; 1.6 lists tools as
+    // components.
     const cbom = generateCycloneDxCbom([]);
-    expect(cbom.metadata.tools[0]?.name).to.equal(
-      "@sebastienrousseau/crypto-cbom",
-    );
-    expect(cbom.metadata.tools[0]?.version).to.equal(pkg.version);
+    expect(cbom.metadata.tools).to.deep.equal({
+      components: [
+        {
+          type: "application",
+          publisher: "Sebastien Rousseau",
+          name: "@sebastienrousseau/crypto-cbom",
+          version: pkg.version,
+        },
+      ],
+    });
   });
 
   it("does not invent a version for the analysed component", () => {

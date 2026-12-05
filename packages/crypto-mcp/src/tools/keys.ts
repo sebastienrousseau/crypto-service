@@ -155,35 +155,3 @@ export const destroyKey: ToolHandler = async (args) => {
   }
   return jsonResult({ keyHandle, destroyed: true });
 };
-
-function classifyKey(keyData: string): string {
-  if (keyData.includes("-----BEGIN PGP")) return "OpenPGP Key Block";
-  if (keyData.includes("RSA PRIVATE KEY") || keyData.includes("RSA PUBLIC KEY"))
-    return "RSA";
-  if (keyData.includes("EC PRIVATE KEY") || keyData.includes("EC PUBLIC KEY"))
-    return "ECC";
-  if (keyData.includes("PUBLIC KEY")) return "SPKI Public Key";
-  if (keyData.includes("PRIVATE KEY")) return "PKCS#8 Private Key";
-  return "unknown";
-}
-
-function keyFormat(keyData: string): string {
-  if (keyData.includes("-----BEGIN PGP")) return "OpenPGP";
-  return keyData.includes("-----BEGIN") ? "PEM" : "Raw";
-}
-
-/** `crypto_inspect_key`: classify a PEM / armored key and fingerprint it. */
-export const inspectKey: ToolHandler = async (args) => {
-  const keyData = String(args.keyData).trim();
-  const fingerprint = crypto
-    .createHash("sha256")
-    .update(keyData)
-    .digest("hex")
-    .slice(0, 32);
-  return jsonResult({
-    format: keyFormat(keyData),
-    type: classifyKey(keyData),
-    fingerprint: `0x${fingerprint}`,
-    length: keyData.length,
-  });
-};

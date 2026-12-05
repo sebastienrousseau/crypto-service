@@ -9,7 +9,7 @@
 import js from "@eslint/js";
 import { defineConfig } from "eslint/config";
 import chaiFriendly from "eslint-plugin-chai-friendly";
-import sonarjs from "eslint-plugin-sonarjs";
+import cognitive from "./scripts/cognitive-complexity.mjs";
 import tseslint from "typescript-eslint";
 
 // A deep import into another workspace package's build output. Slashes
@@ -20,11 +20,11 @@ const DIST_IMPORT_MESSAGE =
 
 export default defineConfig(
   { ignores: ["**/dist/", "**/node_modules/", "**/examples/", "**/docs/"] },
-  // Registered for the complexity gate, which enables only its
-  // cognitive-complexity rule through --rule; that applies to every file,
-  // so the plugin is registered without a files filter. No sonarjs rule
-  // runs in plain lint.
-  { plugins: { sonarjs } },
+  // The in-house cognitive-complexity rule (scripts/cognitive-complexity.mjs),
+  // registered for the complexity gate, which enables it through --rule;
+  // that applies to every file, so the plugin is registered without a
+  // files filter. It does not run in plain lint.
+  { plugins: { local: cognitive } },
   {
     files: ["**/*.ts"],
     extends: [js.configs.recommended, tseslint.configs.recommended],

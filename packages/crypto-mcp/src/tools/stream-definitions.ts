@@ -118,7 +118,7 @@ export const STREAM_TOOLS: MCPTool[] = [
   {
     name: "crypto_hybrid_kem_multi_encapsulate",
     description:
-      "Create a fresh 256-bit data key, store it as a new symmetric-256 key handle, and wrap it separately for each recipient's X25519 + ML-KEM-768 public keys (AES key wrap under a per-recipient hybrid KEM key). Each recipient recovers it with crypto_hybrid_kem_multi_decapsulate; encrypt the data under keyHandle with crypto_encrypt. Wrapping an existing keyHandle is refused unless the server sets MCP_ALLOW_KEY_EXPORT=1. Use crypto_hybrid_kem_encapsulate for one recipient. Returns JSON {algorithm, keyHandle, recipients: [{id (if given), ephemeralPublicKey (hex), mlKemCiphertext (hex), wrappedKey (base64), encryptedKey (same value as wrappedKey)}]}.",
+      "Create a fresh 256-bit data key, store it as a new symmetric-256 key handle, and wrap it separately for each recipient's X25519 + ML-KEM-768 public keys (AES key wrap under a per-recipient hybrid KEM key). Each recipient recovers it with crypto_hybrid_kem_multi_decapsulate; encrypt the data under keyHandle with crypto_encrypt. Wrapping an existing keyHandle is refused unless the server sets MCP_ALLOW_KEY_EXPORT=1. Use crypto_hybrid_kem_encapsulate for one recipient. Returns JSON {algorithm ('multi-hybrid-kem-768-aes-256-kw'), keyHandle, recipients: [{id (if given), ephemeralPublicKey (hex), mlKemCiphertext (hex), wrappedKey (base64), encryptedKey (same value as wrappedKey)}]}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -135,7 +135,7 @@ export const STREAM_TOOLS: MCPTool[] = [
   },
   {
     name: "crypto_hybrid_kem_multi_decapsulate",
-    description: `Recover the data key from crypto_hybrid_kem_multi_encapsulate as one recipient, with that recipient's 'x25519' and 'ml-kem-768' key handles. Either pass the whole recipients array and pick an entry with recipientId or recipientIndex (default 0), or pass one entry's ephemeralPublicKey, mlKemCiphertext and wrappedKey directly, which take precedence. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt. Returns JSON {algorithm, keyHandle}. ${HANDLE_NOTE}`,
+    description: `Recover the data key from crypto_hybrid_kem_multi_encapsulate as one recipient, with that recipient's 'x25519' and 'ml-kem-768' key handles. Either pass the whole recipients array and pick an entry with recipientId or recipientIndex (default 0), or pass one entry's ephemeralPublicKey, mlKemCiphertext and wrappedKey directly, which take precedence. The key is stored as a new symmetric-256 handle on every call, ready for crypto_decrypt. Returns JSON {algorithm ('multi-hybrid-kem-768-aes-256-kw'), keyHandle}. ${HANDLE_NOTE}`,
     inputSchema: {
       type: "object",
       additionalProperties: false,

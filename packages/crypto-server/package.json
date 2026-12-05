@@ -50,7 +50,7 @@
   },
   "dependencies": {
     "@fastify/accepts": "^5.0.7",
-    "@fastify/compress": "^9.3.0",
+    "@fastify/compress": "^9.3.1",
     "@fastify/cors": "^11.4.1",
     "@fastify/etag": "^6.2.2",
     "@fastify/helmet": "^13.2.0",

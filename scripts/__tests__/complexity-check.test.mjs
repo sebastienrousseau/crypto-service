@@ -70,7 +70,7 @@ const FILE = {
   messages: [
     cyclomatic(2, "f", 12),
     {
-      ruleId: "sonarjs/cognitive-complexity",
+      ruleId: "local/cognitive-complexity",
       line: 2,
       message:
         "Refactor this function to reduce its Cognitive Complexity from 16 to the 15 allowed.",
@@ -100,7 +100,7 @@ describe("findingsOf", () => {
         value: 12,
       },
       {
-        metric: "sonarjs/cognitive-complexity",
+        metric: "local/cognitive-complexity",
         name: undefined,
         lineText: "function f() {",
         value: 16,

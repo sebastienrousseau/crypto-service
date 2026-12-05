@@ -151,7 +151,7 @@ const KEY_TOOLS: MCPTool[] = [
   {
     name: "crypto_inspect_key",
     description:
-      "Label a PEM or OpenPGP armored key by its header line and give it a short fingerprint. It does not parse or validate the key: type is read from the BEGIN line ('OpenPGP Key Block', 'RSA', 'ECC', 'SPKI Public Key', 'PKCS#8 Private Key', or 'unknown', as for a certificate). Nothing is stored. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM', 'OpenPGP' or 'Raw'), type, fingerprint ('0x' and the first 32 hex digits of SHA-256 over the trimmed text; not an OpenPGP or SSH fingerprint), length (characters of the trimmed text)}.",
+      "Parse a certificate or key and fingerprint its public key. Accepts a PEM certificate, a PEM public key (SPKI or PKCS#1), a PEM private key (PKCS#8, PKCS#1 or SEC1, unencrypted), or a hex ML-KEM or ML-DSA public key as crypto_generate_key returns it; OpenPGP armored keys, encrypted private keys and other raw keys are refused with an error. Nothing is stored and no key material is returned. Pass public material only, since the text travels through the conversation: load a private key with crypto_key_import, and check signatures with crypto_verify. Returns JSON {format ('PEM' or 'hex'), kind ('certificate', 'public-key' or 'private-key'), asymmetricKeyType (Node.js name, e.g. 'rsa', 'ec', 'ed25519', 'ml-kem-768'), modulusLength (RSA and DSA bits, when present), namedCurve (EC only), spkiSha256 (lowercase hex SHA-256 of the DER SubjectPublicKeyInfo, as openssl pkey -pubin -outform DER prints it; for a private key, of its public key), certificate (certificates only: {subject, issuer, validFrom, validTo (ISO 8601), serialNumber (hex)})}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,
@@ -159,7 +159,7 @@ const KEY_TOOLS: MCPTool[] = [
         keyData: {
           type: "string",
           description:
-            "A PEM block (-----BEGIN ...) or an OpenPGP armored block. Surrounding whitespace is ignored.",
+            "A PEM block (-----BEGIN ...) or a hex ML-KEM / ML-DSA public key. Surrounding whitespace is ignored.",
           maxLength: MAX_KEY_LENGTH,
         },
       },
@@ -426,7 +426,7 @@ const KMS_AND_AUDIT_TOOLS: MCPTool[] = [
   {
     name: "crypto_audit_cbom",
     description:
-      "Rate a comma-separated list of algorithm names by quantum risk, as a Cryptographic Bill of Materials (CBOM) summary. It matches the names you pass, trimmed and uppercased; it does not scan code, keys or this server, and changes nothing. Use crypto_inspect_key to label a key instead. Names containing ML-KEM, ML-DSA, SLH-DSA or KYBER are quantum-resistant ('QUANTUM-SAFE'); RSA, ECDSA, ECDH or ED25519 are 'HIGH (HNDL Vulnerable to CRQC)'; exactly MD5, SHA-1, DES, 3DES or RC4 are 'CRITICAL (Deprecated)'; anything else is 'LOW'. Returns JSON {bomFormat ('CycloneDX-CBOM-1.6'; the summary is not a full CycloneDX document), totalAudited, quantumSafeCount, vulnerableCount (every entry that is not quantum-resistant, symmetric ones included), components: [{algorithm, quantumResistant, securityRisk, standard}]}.",
+      "Rate a comma-separated list of algorithm names by what a quantum computer does to them, and return the result as a CycloneDX 1.6 Cryptographic Bill of Materials (CBOM). It matches the names you pass, trimmed and uppercased; it does not scan code, keys or this server, and changes nothing. Use crypto_inspect_key to examine a key instead. Each name gets a quantum class: 'quantum-resistant' (ML-KEM, ML-DSA, SLH-DSA, Kyber), 'vulnerable' to Shor's algorithm (RSA, ECDSA, ECDH, Ed25519, X25519, DH), 'reduced' by Grover's algorithm (AES-128), 'not-vulnerable' (AES-192, AES-256, ChaCha20-Poly1305, SHA-256/384/512, SHA3-256/384/512, HMAC-SHA256/384/512), 'broken' (exactly MD5, SHA-1, DES, 3DES or RC4), or 'unknown'. Returns a CycloneDX JSON document {bomFormat ('CycloneDX'), specVersion ('1.6'), serialNumber (urn:uuid, new on every call), version (1), metadata {timestamp, tools}, components: [{type ('cryptographic-asset'), name, cryptoProperties {assetType ('algorithm'), algorithmProperties {primitive, parameterSetIdentifier (when the name carries one), nistQuantumSecurityLevel (0 to 5, when known)}}, properties [{name 'crypto-service:quantum-class', value}]}], properties: [{name, value}] (counts as strings: 'crypto-service:total' and one 'crypto-service:<class>' per class)}.",
     inputSchema: {
       type: "object",
       additionalProperties: false,

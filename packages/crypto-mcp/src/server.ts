@@ -1,12 +1,11 @@
 // SPDX-License-Identifier: Apache-2.0 OR MIT
 
-import fs from "node:fs";
-import path from "node:path";
 import readline from "node:readline";
 import { JSONRPCRequest, JSONRPCResponse, MCPInitializeResult } from "./types";
 import { TOOLS, executeTool } from "./tools";
 import { RESOURCES, readResource } from "./resources";
 import { PROMPTS, getPrompt } from "./prompts";
+import { SERVER_VERSION } from "./version";
 import {
   McpError,
   isNotification,
@@ -23,16 +22,7 @@ export const SERVER_INSTRUCTIONS =
   "encrypt, decrypt, sign, KEM and KMS tools. No tool returns a private " +
   "or secret key.";
 
-/**
- * Version of this package, read from its package.json at runtime so the
- * advertised `serverInfo.version` cannot drift from the release. The file
- * sits one level above both `src/` (ts-node) and `dist/` (compiled).
- */
-export const SERVER_VERSION: string = (
-  JSON.parse(
-    fs.readFileSync(path.join(__dirname, "..", "package.json"), "utf8"),
-  ) as { version: string }
-).version;
+export { SERVER_VERSION } from "./version";
 
 type Params = JSONRPCRequest["params"];
 type Handler = (params: Params) => Promise<unknown>;
