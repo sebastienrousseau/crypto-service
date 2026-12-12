@@ -123,10 +123,10 @@
     "examples:check": "tsc -p examples/tsconfig.json"
   },
   "dependencies": {
-    "@noble/ciphers": "^2.4.0",
-    "@noble/curves": "^2.4.0",
-    "@noble/hashes": "^2.4.0",
-    "@noble/post-quantum": "^0.7.1",
+    "@noble/ciphers": "^2.5.0",
+    "@noble/curves": "^2.5.0",
+    "@noble/hashes": "^2.5.0",
+    "@noble/post-quantum": "^0.8.0",
     "@openpgp/web-stream-tools": "^0.3.1",
     "eckey-utils": "^2.0.0",
     "openpgp": "^6.3.3"
