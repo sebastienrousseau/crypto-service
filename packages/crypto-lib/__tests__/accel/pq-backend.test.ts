@@ -117,6 +117,15 @@ describe("native post-quantum back end", function () {
     );
     const sig = noble.ml_dsa44.sign(msg, kp.secretKey);
     expect(backend.ml_dsa44.verify(sig, msg, kp.publicKey, {})).to.equal(true);
+    expect(
+      backend.ml_dsa44.verify(sig.subarray(1), msg, kp.publicKey, {}),
+    ).to.equal(false);
+    expect(() =>
+      backend.ml_dsa44.verify(sig, msg, kp.publicKey.subarray(1), {}),
+    ).to.throw(RangeError);
+    expect(() =>
+      backend.ml_dsa44.verify(sig, msg, null as unknown as Uint8Array, {}),
+    ).to.throw(TypeError);
     expect(backend.ml_dsa44.keygen(new Uint8Array(32).fill(1))).to.deep.equal(
       kp,
     );

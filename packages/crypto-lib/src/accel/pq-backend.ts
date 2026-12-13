@@ -411,7 +411,19 @@ function signer<S extends NobleSigner>(
         n &&
           (() =>
             nodeCrypto!.verify(null, msg, publicKeyObject(n, publicKey), sig)),
-        () => noble.verify(sig, msg, publicKey, opts),
+        () => {
+          try {
+            return noble.verify(sig, msg, publicKey, opts);
+          } catch (e) {
+            if (
+              e instanceof RangeError &&
+              sig.length !== noble.lengths.signature
+            ) {
+              return false;
+            }
+            throw e;
+          }
+        },
       );
     },
   };
