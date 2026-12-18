@@ -100,7 +100,7 @@ importers:
         version: 0.0.9(c8@12.0.0)
       '@sebastienrousseau/eslint-config':
         specifier: ^0.0.9
-        version: 0.0.9(eslint@10.16.0(jiti@2.6.1))
+        version: 0.0.9(eslint@10.17.0(jiti@2.6.1))
       '@sebastienrousseau/jsdoc-config':
         specifier: ^0.0.9
         version: 0.0.9(jsdoc@4.0.5)
@@ -108,8 +108,8 @@ importers:
         specifier: ^0.0.9
         version: 0.0.9(markdownlint@0.41.1)
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@sebastienrousseau/prettier-config':
         specifier: ^0.0.9
         version: 0.0.9(prettier@3.10.2)
@@ -277,7 +277,7 @@ importers:
         version: 0.0.9(c8@12.0.0)
       '@sebastienrousseau/eslint-config':
         specifier: ^0.0.9
-        version: 0.0.9(eslint@10.16.0(jiti@2.6.1))
+        version: 0.0.9(eslint@10.17.0(jiti@2.6.1))
       '@sebastienrousseau/jsdoc-config':
         specifier: ^0.0.9
         version: 0.0.9(jsdoc@4.0.5)
@@ -285,8 +285,8 @@ importers:
         specifier: ^0.0.9
         version: 0.0.9(markdownlint@0.41.1)
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@sebastienrousseau/prettier-config':
         specifier: ^0.0.9
         version: 0.0.9(prettier@3.10.2)
@@ -349,8 +349,8 @@ importers:
         version: link:../crypto-lib
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -600,8 +600,8 @@ importers:
         version: 6.0.1
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -689,8 +689,8 @@ importers:
         version: link:../crypto-lib
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -740,8 +740,8 @@ importers:
         specifier: workspace:*
         version: link:../crypto-server
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -910,8 +910,8 @@ importers:
         version: link:../crypto-lib
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -956,8 +956,8 @@ importers:
         version: link:../crypto-lib
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -1005,8 +1005,8 @@ importers:
         version: link:../crypto-lib
     devDependencies:
       '@sebastienrousseau/mocha-config':
-        specifier: ^0.0.9
-        version: 0.0.9(mocha@12.0.3)
+        specifier: ^0.0.10
+        version: 0.0.10(mocha@12.0.3)
       '@types/chai':
         specifier: ^5.2.3
         version: 5.2.3
@@ -1316,8 +1316,16 @@ packages:
     resolution: {integrity: sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==}
     engines: {node: '>=6.9.0'}
 
+  '@babel/helper-string-parser@7.29.20':
+    resolution: {integrity: sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==}
+    engines: {node: '>=6.9.0'}
+
   '@babel/helper-validator-identifier@7.29.17':
     resolution: {integrity: sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/helper-validator-identifier@7.29.20':
+    resolution: {integrity: sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==}
     engines: {node: '>=6.9.0'}
 
   '@babel/helper-validator-identifier@7.29.7':
@@ -1329,8 +1337,17 @@ packages:
     engines: {node: '>=6.0.0'}
     hasBin: true
 
+  '@babel/parser@7.29.20':
+    resolution: {integrity: sha512-hp/uLQa2Si2A8J2gOh0q6rWHuJq3krhqPS9NiTUKj4VNZrnvNd+Dicy+Ot0uJTVKc63XLZnny0Rg9KdUZLvHKQ==}
+    engines: {node: '>=6.0.0'}
+    hasBin: true
+
   '@babel/types@7.29.18':
     resolution: {integrity: sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==}
+    engines: {node: '>=6.9.0'}
+
+  '@babel/types@7.29.20':
+    resolution: {integrity: sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==}
     engines: {node: '>=6.9.0'}
 
   '@bcoe/v8-coverage@1.0.2':
@@ -1917,8 +1934,8 @@ packages:
     peerDependencies:
       markdownlint: '>=0.25.0'
 
-  '@sebastienrousseau/mocha-config@0.0.9':
-    resolution: {integrity: sha512-WQ9ljMRs43nFxS/44D6sRRRFtfCqGMreLFqiVUsaS8xiD8qxebKAT1AUaJHcgafi5A4QMFDHGArD/0k6xN+4eQ==}
+  '@sebastienrousseau/mocha-config@0.0.10':
+    resolution: {integrity: sha512-k+KAQ2O9h2Jq0eSOTsbeWlGb82VX8Hgj0U117rpcWhWidEWXJpDN/HflIN9bZQ/GrmFaj/FobbxdxKwIlxSz9g==}
     engines: {node: '>=20.0.0'}
     peerDependencies:
       mocha: '>=10.0.0'
@@ -2823,6 +2840,10 @@ packages:
     resolution: {integrity: sha512-xS90H51cKw0jltxmvmHy2Iai1LIqrfbw57b79w/J7MfvDfkIkFZ+kj6zC3BjtUwh150HsSSdxXZcsuv72miDFQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
 
+  eslint-scope@9.1.3:
+    resolution: {integrity: sha512-2xcpwhZm063GTeitwFjQM9AXfCFCNVJVMbvCmNbFs1H+Q8RTx/VkH3HvfvDmDAvg3xiThSTqZ7XcTMsLsHfitQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+
   eslint-visitor-keys@3.4.3:
     resolution: {integrity: sha512-wpc+LXeiyiisxPlEkUzU6svyS1frIO3Mgxj1fdy7Pm8Ygzguax2N3Fa/D/ag1WqbOprdI+uY6wMUl8/a2G+iag==}
     engines: {node: ^12.22.0 || ^14.17.0 || >=16.0.0}
@@ -2833,6 +2854,16 @@ packages:
 
   eslint@10.16.0:
     resolution: {integrity: sha512-Xu3PRLG/wCaZWZ20gkExUcNqL2mWWsXTR+Lln3Sof4Y9WuA678fH9hrlQ8B6UNwbTnsKdDdBYOd2jxtycXVTGQ==}
+    engines: {node: ^20.19.0 || ^22.13.0 || >=24}
+    hasBin: true
+    peerDependencies:
+      jiti: '*'
+    peerDependenciesMeta:
+      jiti:
+        optional: true
+
+  eslint@10.17.0:
+    resolution: {integrity: sha512-R1P81bAAOJ6qFbOHejCVcrTNSYJkXGLeCbl5Uv6nCUmJwZ5VhCMp/69aFerVxFLe2hfD14vudMFsI9JeLmoMgQ==}
     engines: {node: ^20.19.0 || ^22.13.0 || >=24}
     hasBin: true
     peerDependencies:
@@ -3305,6 +3336,9 @@ packages:
   linkify-it@5.0.2:
     resolution: {integrity: sha512-ONTm2jCMAVZjgQa/Fy1kScXsuOoF5NPTsoFBdE1KVIZ2vAh/r9+Bqo+0jINCBYnavTPQZz38QzFTme79ENoN3Q==}
 
+  linkify-it@5.0.4:
+    resolution: {integrity: sha512-LQa75vMl41qm+x6IfNJ36KR9eQwd+aKPJXe7CD1o2OWJvcWdSgN82g6uIO9JA4Z0z6jn5OLe70tcWUP/5OaLlg==}
+
   lint-staged@17.7.0:
     resolution: {integrity: sha512-Sd6NxkMgy7tSRicpCTSUWxnE6gIdAdaZvHGqo/AVlhkosx5YbN+TGAY5Vz8qMn/4KKTceXRQidrkYd6paMybRw==}
     engines: {node: '>=22.22.1'}
@@ -3327,8 +3361,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lru-cache@11.5.4:
-    resolution: {integrity: sha512-B8nJCTi8JuSaDBg0tBdnImV6j5O2CXaqKfdj24ZTCFbyivN8KZ2Z+RL3aHjwJAfLutD9cNnObG4SIgW4gMufiw==}
+  lru-cache@11.6.0:
+    resolution: {integrity: sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==}
     engines: {node: 20 || >=22}
 
   lunr@2.3.9:
@@ -3352,6 +3386,10 @@ packages:
 
   markdown-it@14.3.3:
     resolution: {integrity: sha512-L//tDAkjTjJCU6pBUSBTgs3Kg4InVaZuUZog/b6V12UKhcDQ7S78877ibbCanRExwPuYP1CZD7Gd2dxSy1GXRg==}
+    hasBin: true
+
+  markdown-it@14.3.4:
+    resolution: {integrity: sha512-vUEFS8bf/dNIJm63whqq0fMbyOBtNkzyaph7AGs3TD5Mv7NHxWNw6FnG7lpHozWUVlG4gHKnZSI9ldUPDaDPHw==}
     hasBin: true
 
   markdownlint@0.41.1:
@@ -3495,6 +3533,10 @@ packages:
 
   minimatch@11.0.12:
     resolution: {integrity: sha512-dGyog28vhmnAFXZovYZ1g2HRZoWBXiVSkNSttBGkPU/1u33JN7ZX/iY+xsXbrDcTkkFfeG9kLrJ89IuHZvoxRg==}
+    engines: {node: 20 || >=22}
+
+  minimatch@11.0.13:
+    resolution: {integrity: sha512-TWcAlkmh2ownNpGJH476QHAIPg4OOf/tp1RsGS6xsvdc9xmrhRvImOZamqTrcW6z22e/DAuMnGwGPS0loIE88w==}
     engines: {node: 20 || >=22}
 
   minimist@1.2.8:
@@ -4258,6 +4300,10 @@ packages:
     resolution: {integrity: sha512-rwu/ClNdSMpkSrUb+d6BRsSkLUq1fmfsY6TOpYzTwvwkg1/NRG85KBy3kq++A8LKQwX6lsu+aWad+2khvuXrqw==}
     engines: {node: ^20.19.0 || ^22.12.0 || >=23}
 
+  yargs-parser@22.0.1:
+    resolution: {integrity: sha512-gkUDz4TQOR0uDZku22nSnyeaCEpfoKlTKLGH1T5dpNU25rDX185GjC0y2xupfLAX0V+cxwjAoqREmh9XWqv5vQ==}
+    engines: {node: ^20.19.0 || ^22.12.0 || >=23}
+
   yargs@16.2.2:
     resolution: {integrity: sha512-Nt9ZJjXTv5R8MHbqby/wXQ6Gi0Bb3TcYZkR1bzuL4yB2OxWPkXknz513gEF0GoA6tn00UpbPvERW8rzCuWCA6w==}
     engines: {node: '>=10'}
@@ -4833,7 +4879,11 @@ snapshots:
 
   '@babel/helper-string-parser@7.29.17': {}
 
+  '@babel/helper-string-parser@7.29.20': {}
+
   '@babel/helper-validator-identifier@7.29.17': {}
+
+  '@babel/helper-validator-identifier@7.29.20': {}
 
   '@babel/helper-validator-identifier@7.29.7': {}
 
@@ -4841,10 +4891,19 @@ snapshots:
     dependencies:
       '@babel/types': 7.29.18
 
+  '@babel/parser@7.29.20':
+    dependencies:
+      '@babel/types': 7.29.20
+
   '@babel/types@7.29.18':
     dependencies:
       '@babel/helper-string-parser': 7.29.17
       '@babel/helper-validator-identifier': 7.29.17
+
+  '@babel/types@7.29.20':
+    dependencies:
+      '@babel/helper-string-parser': 7.29.20
+      '@babel/helper-validator-identifier': 7.29.20
 
   '@bcoe/v8-coverage@1.0.2': {}
 
@@ -4993,9 +5052,9 @@ snapshots:
       eslint: 10.16.0(jiti@2.6.1)(supports-color@8.1.1)
       eslint-visitor-keys: 3.4.3
 
-  '@eslint-community/eslint-utils@4.10.1(eslint@10.16.0(jiti@2.6.1))':
+  '@eslint-community/eslint-utils@4.10.1(eslint@10.17.0(jiti@2.6.1))':
     dependencies:
-      eslint: 10.16.0(jiti@2.6.1)
+      eslint: 10.17.0(jiti@2.6.1)
       eslint-visitor-keys: 3.4.3
 
   '@eslint-community/regexpp@4.12.4': {}
@@ -5519,9 +5578,9 @@ snapshots:
     dependencies:
       c8: 12.0.0
 
-  '@sebastienrousseau/eslint-config@0.0.9(eslint@10.16.0(jiti@2.6.1))':
+  '@sebastienrousseau/eslint-config@0.0.9(eslint@10.17.0(jiti@2.6.1))':
     dependencies:
-      eslint: 10.16.0(jiti@2.6.1)
+      eslint: 10.17.0(jiti@2.6.1)
 
   '@sebastienrousseau/jsdoc-config@0.0.9(jsdoc@4.0.5)':
     dependencies:
@@ -5531,7 +5590,7 @@ snapshots:
     dependencies:
       markdownlint: 0.41.1
 
-  '@sebastienrousseau/mocha-config@0.0.9(mocha@12.0.3)':
+  '@sebastienrousseau/mocha-config@0.0.10(mocha@12.0.3)':
     dependencies:
       mocha: 12.0.3
 
@@ -6529,13 +6588,18 @@ snapshots:
       esrecurse: 4.3.0
       estraverse: 5.3.0
 
+  eslint-scope@9.1.3:
+    dependencies:
+      '@types/estree': 1.0.11
+      estraverse: 5.3.0
+
   eslint-visitor-keys@3.4.3: {}
 
   eslint-visitor-keys@5.0.1: {}
 
-  eslint@10.16.0(jiti@2.6.1):
+  eslint@10.16.0(jiti@2.6.1)(supports-color@8.1.1):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.6.1))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.6.1)(supports-color@8.1.1))
       '@eslint-community/regexpp': 4.12.4
       '@eslint/config-array': 0.23.7(supports-color@8.1.1)
       '@eslint/config-helpers': 0.7.0
@@ -6570,9 +6634,9 @@ snapshots:
     transitivePeerDependencies:
       - supports-color
 
-  eslint@10.16.0(jiti@2.6.1)(supports-color@8.1.1):
+  eslint@10.17.0(jiti@2.6.1):
     dependencies:
-      '@eslint-community/eslint-utils': 4.10.1(eslint@10.16.0(jiti@2.6.1)(supports-color@8.1.1))
+      '@eslint-community/eslint-utils': 4.10.1(eslint@10.17.0(jiti@2.6.1))
       '@eslint-community/regexpp': 4.12.4
       '@eslint/config-array': 0.23.7(supports-color@8.1.1)
       '@eslint/config-helpers': 0.7.0
@@ -6586,7 +6650,7 @@ snapshots:
       cross-spawn: 7.1.2
       debug: 4.4.3(supports-color@8.1.1)
       escape-string-regexp: 4.0.0
-      eslint-scope: 9.1.2
+      eslint-scope: 9.1.3
       eslint-visitor-keys: 5.0.1
       espree: 11.2.0
       esquery: 1.7.0
@@ -6599,7 +6663,7 @@ snapshots:
       imurmurhash: 0.1.4
       is-glob: 4.0.3
       json-stable-stringify-without-jsonify: 1.0.1
-      minimatch: 11.0.10
+      minimatch: 11.0.13
       natural-compare: 1.4.0
       optionator: 0.9.4
     optionalDependencies:
@@ -6885,7 +6949,7 @@ snapshots:
 
   glob@14.0.9:
     dependencies:
-      minimatch: 11.0.12
+      minimatch: 11.0.13
       minipass: 7.1.3
       path-scurry: 3.0.3
 
@@ -7068,7 +7132,7 @@ snapshots:
 
   jsdoc@4.0.5:
     dependencies:
-      '@babel/parser': 7.29.18
+      '@babel/parser': 7.29.20
       '@jsdoc/salty': 0.2.12
       '@types/markdown-it': 14.2.0
       bluebird: 3.7.2
@@ -7076,8 +7140,8 @@ snapshots:
       escape-string-regexp: 2.0.0
       js2xmlparser: 4.0.2
       klaw: 3.0.0
-      markdown-it: 14.3.3
-      markdown-it-anchor: 8.6.7(@types/markdown-it@14.2.0)(markdown-it@14.3.3)
+      markdown-it: 14.3.4
+      markdown-it-anchor: 8.6.7(@types/markdown-it@14.2.0)(markdown-it@14.3.4)
       marked: 4.3.0
       mkdirp: 1.0.4
       requizzle: 0.2.4
@@ -7152,6 +7216,10 @@ snapshots:
     dependencies:
       uc.micro: 2.1.0
 
+  linkify-it@5.0.4:
+    dependencies:
+      uc.micro: 2.1.0
+
   lint-staged@17.7.0:
     dependencies:
       picomatch: 4.0.7
@@ -7172,7 +7240,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lru-cache@11.5.4: {}
+  lru-cache@11.6.0: {}
 
   lunr@2.3.9: {}
 
@@ -7186,16 +7254,25 @@ snapshots:
 
   make-error@1.3.6: {}
 
-  markdown-it-anchor@8.6.7(@types/markdown-it@14.2.0)(markdown-it@14.3.3):
+  markdown-it-anchor@8.6.7(@types/markdown-it@14.2.0)(markdown-it@14.3.4):
     dependencies:
       '@types/markdown-it': 14.2.0
-      markdown-it: 14.3.3
+      markdown-it: 14.3.4
 
   markdown-it@14.3.3:
     dependencies:
       argparse: 2.0.1
       entities: 4.5.0
       linkify-it: 5.0.2
+      mdurl: 2.1.0
+      punycode.js: 2.3.1
+      uc.micro: 2.1.0
+
+  markdown-it@14.3.4:
+    dependencies:
+      argparse: 2.0.1
+      entities: 4.5.0
+      linkify-it: 5.0.4
       mdurl: 2.1.0
       punycode.js: 2.3.1
       uc.micro: 2.1.0
@@ -7435,6 +7512,11 @@ snapshots:
       '@isaacs/nonrecursive-glob-match': 1.1.0
       brace-expansion: 5.1.4
 
+  minimatch@11.0.13:
+    dependencies:
+      '@isaacs/nonrecursive-glob-match': 1.1.0
+      brace-expansion: 5.1.4
+
   minimist@1.2.8: {}
 
   minipass@7.1.3: {}
@@ -7590,7 +7672,7 @@ snapshots:
 
   path-scurry@3.0.3:
     dependencies:
-      lru-cache: 11.5.4
+      lru-cache: 11.6.0
       minipass: 7.1.3
 
   path-to-regexp@8.4.2: {}
@@ -7959,7 +8041,7 @@ snapshots:
     dependencies:
       '@istanbuljs/schema': 0.1.6
       glob: 14.0.9
-      minimatch: 11.0.12
+      minimatch: 11.0.13
 
   thenify-all@1.6.0:
     dependencies:
@@ -8147,6 +8229,8 @@ snapshots:
 
   yargs-parser@22.0.0: {}
 
+  yargs-parser@22.0.1: {}
+
   yargs@16.2.2:
     dependencies:
       cliui: 7.0.4
@@ -8183,7 +8267,7 @@ snapshots:
       get-caller-file: 2.0.5
       string-width: 8.3.0
       y18n: 5.0.8
-      yargs-parser: 22.0.0
+      yargs-parser: 22.0.1
 
   yn@3.1.1: {}
 
