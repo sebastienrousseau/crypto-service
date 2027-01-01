@@ -129,7 +129,7 @@
     "@noble/post-quantum": "^0.8.0",
     "@openpgp/web-stream-tools": "^0.3.1",
     "eckey-utils": "^2.0.0",
-    "openpgp": "^6.3.3"
+    "openpgp": "^6.4.0"
   },
   "devDependencies": {
     "@types/chai": "^5.2.3",
